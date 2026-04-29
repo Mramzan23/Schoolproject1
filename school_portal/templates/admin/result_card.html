@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Result Card — {{ student.name }}</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:#F1F5F9;padding:20px}
+.print-btn{display:block;margin:0 auto 20px;padding:12px 40px;background:#6366F1;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer}
+@media print{.print-btn{display:none!important}body{padding:0;background:#fff}}
+.card{max-width:800px;margin:0 auto;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,0.08)}
+/* Header */
+.card-header{background:linear-gradient(135deg,#1a1f3e,#0d1b4b);padding:30px 40px;display:flex;align-items:center;gap:20px}
+.school-logo{width:70px;height:70px;object-fit:contain}
+.school-logo-placeholder{width:70px;height:70px;background:linear-gradient(135deg,#6366F1,#3B82F6);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:32px}
+.school-info h1{color:#fff;font-size:20px;font-weight:800;margin-bottom:4px}
+.school-info p{color:rgba(255,255,255,0.6);font-size:12px;line-height:1.5}
+.card-title{margin-left:auto;text-align:right}
+.card-title h2{color:#fff;font-size:18px;font-weight:700}
+.card-title p{color:rgba(255,255,255,0.6);font-size:11px;margin-top:4px}
+/* Blue accent bar */
+.accent-bar{background:linear-gradient(90deg,#6366F1,#3B82F6,#10B981);height:4px}
+/* Student Info */
+.student-section{padding:24px 40px;display:flex;align-items:center;gap:24px;border-bottom:1px solid #F1F5F9}
+.student-photo{width:90px;height:90px;border-radius:16px;object-fit:cover;border:3px solid #E2E8F0}
+.student-photo-ph{width:90px;height:90px;border-radius:16px;background:linear-gradient(135deg,#E2E8F0,#CBD5E1);display:flex;align-items:center;justify-content:center;font-size:36px}
+.student-details{flex:1}
+.student-details h2{font-size:22px;font-weight:800;color:#0F172A;margin-bottom:8px}
+.detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dg-item{background:#F8FAFC;border-radius:8px;padding:8px 12px}
+.dg-item .dk{font-size:10px;color:#94A3B8;font-weight:700;text-transform:uppercase;letter-spacing:0.5px}
+.dg-item .dv{font-size:13px;color:#1E293B;font-weight:700;margin-top:2px}
+/* Exam Info */
+.exam-section{padding:20px 40px;background:#F8FAFC;border-bottom:1px solid #F1F5F9}
+.exam-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.eg-item{background:#fff;border-radius:10px;padding:14px;border:1px solid #E2E8F0;text-align:center}
+.eg-item .ek{font-size:10px;color:#94A3B8;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px}
+.eg-item .ev{font-size:15px;font-weight:800;color:#1E293B}
+/* Result Main */
+.result-main{padding:30px 40px;display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center}
+.grade-circle{width:140px;height:140px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;position:relative}
+.gc-ap{background:radial-gradient(circle,#D1FAE5,#A7F3D0);border:4px solid #10B981}
+.gc-a {background:radial-gradient(circle,#D1FAE5,#A7F3D0);border:4px solid #10B981}
+.gc-b {background:radial-gradient(circle,#DBEAFE,#BFDBFE);border:4px solid #3B82F6}
+.gc-c {background:radial-gradient(circle,#FEF3C7,#FDE68A);border:4px solid #F59E0B}
+.gc-d {background:radial-gradient(circle,#FEF3C7,#FDE68A);border:4px solid #F97316}
+.gc-f {background:radial-gradient(circle,#FEE2E2,#FECACA);border:4px solid #EF4444}
+.grade-circle .gr-letter{font-size:48px;font-weight:900;color:#1E293B;line-height:1}
+.grade-circle .gr-desc{font-size:10px;font-weight:700;color:#64748B;margin-top:2px}
+.result-numbers{flex:1}
+.marks-display{margin-bottom:20px}
+.marks-display .md-label{font-size:12px;color:#94A3B8;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px}
+.marks-display .md-value{font-size:38px;font-weight:900;color:#1E293B;line-height:1}
+.marks-display .md-total{font-size:16px;color:#94A3B8;font-weight:500}
+.pct-section{margin-bottom:16px}
+.pct-section .ps-label{font-size:12px;color:#64748B;font-weight:600;margin-bottom:6px;display:flex;justify-content:space-between}
+.pct-bar{height:12px;background:#E2E8F0;border-radius:6px;overflow:hidden}
+.pct-fill{height:100%;border-radius:6px;transition:width .5s}
+/* Remarks */
+.remarks-section{padding:16px 40px;background:#F8FAFC;border-top:1px solid #F1F5F9;display:flex;align-items:center;gap:12px}
+.rm-icon{font-size:24px}
+.rm-text{font-size:14px;color:#1E293B}
+.rm-text strong{color:#6366F1}
+/* Footer */
+.card-footer{padding:20px 40px;border-top:2px dashed #E2E8F0;display:flex;justify-content:space-between;align-items:center}
+.sig-area{text-align:center}
+.sig-line{width:120px;border-bottom:1.5px solid #94A3B8;height:30px;margin:0 auto 6px}
+.sig-label{font-size:11px;color:#94A3B8;font-weight:600}
+.footer-note{text-align:center;color:#CBD5E1;font-size:10px}
+.watermark{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);font-size:80px;color:rgba(0,0,0,0.03);font-weight:900;pointer-events:none;z-index:0;white-space:nowrap}
+</style>
+</head>
+<body>
+<button class="print-btn" onclick="window.print()">🖨️ Print Result Card</button>
+<div class="watermark">NATIONAL SCHOOL</div>
+{% set g = result.grade if result else 'F' %}
+{% set pct = pct %}
+
+<div class="card">
+    <!-- Header -->
+    <div class="card-header">
+        <div>
+            {% if settings and settings.logo %}
+            <img src="/school/logo" class="school-logo" alt="Logo">
+            {% else %}
+            <div class="school-logo-placeholder">🏫</div>
+            {% endif %}
+        </div>
+        <div class="school-info">
+            <h1>{{ settings.school_name if settings else 'National School System' }}</h1>
+            <p>{{ settings.address if settings and settings.address else '' }}<br>
+            {{ settings.phone if settings and settings.phone else '' }} {{ '| ' + settings.email if settings and settings.email else '' }}</p>
+        </div>
+        <div class="card-title">
+            <h2>RESULT CARD</h2>
+            <p>{{ print_date }}</p>
+        </div>
+    </div>
+    <div class="accent-bar"></div>
+
+    <!-- Student Info -->
+    <div class="student-section">
+        <img src="/student/photo/{{ student.roll_no }}" class="student-photo" onerror="this.style.display='none';document.getElementById('ph').style.display='flex'">
+        <div id="ph" class="student-photo-ph" style="display:none">👤</div>
+        <div class="student-details">
+            <h2>{{ student.name }}</h2>
+            <div class="detail-grid">
+                <div class="dg-item"><div class="dk">Roll No</div><div class="dv">{{ student.roll_no }}</div></div>
+                <div class="dg-item"><div class="dk">Class</div><div class="dv">{{ student.class_grade }}</div></div>
+                <div class="dg-item"><div class="dk">Session</div><div class="dv">{{ exam.exam_date }}</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Exam Info -->
+    <div class="exam-section">
+        <div class="exam-grid">
+            <div class="eg-item"><div class="ek">Exam Name</div><div class="ev">{{ exam.exam_name }}</div></div>
+            <div class="eg-item"><div class="ek">Subject</div><div class="ev">{{ exam.subject }}</div></div>
+            <div class="eg-item"><div class="ek">Total Marks</div><div class="ev">{{ exam.total_marks }}</div></div>
+            <div class="eg-item"><div class="ek">Exam Date</div><div class="ev">{{ exam.exam_date }}</div></div>
+        </div>
+    </div>
+
+    <!-- Result -->
+    <div class="result-main">
+        <div class="result-numbers">
+            <div class="marks-display">
+                <div class="md-label">Marks Obtained</div>
+                <div class="md-value">{{ result.marks if result else 0 }}<span class="md-total"> / {{ exam.total_marks }}</span></div>
+            </div>
+            <div class="pct-section">
+                <div class="ps-label"><span>Percentage</span><span>{{ pct }}%</span></div>
+                <div class="pct-bar">
+                    <div class="pct-fill" style="width:{{ pct }}%;background:{{ '#10B981' if pct>=80 else '#3B82F6' if pct>=60 else '#F59E0B' if pct>=50 else '#EF4444' }}"></div>
+                </div>
+            </div>
+            <!-- Grade Scale -->
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:14px">
+                {% for gl, gc, gmin in [('A+','#10B981','90+'),('A','#10B981','80+'),('B','#3B82F6','70+'),('C','#F59E0B','60+'),('D','#F97316','50+'),('F','#EF4444','<50')] %}
+                <span style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:3px 8px;font-size:10px;font-weight:700;color:{{ gc }}">{{ gl }} ({{ gmin }})</span>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="grade-circle gc-{{ g.lower().replace('+','p') }}">
+            <div class="gr-letter">{{ g }}</div>
+            <div class="gr-desc">{{ 'Outstanding' if g=='A+' else 'Excellent' if g=='A' else 'Good' if g=='B' else 'Average' if g=='C' else 'Pass' if g=='D' else 'Fail' }}</div>
+        </div>
+    </div>
+
+    <!-- Remarks -->
+    {% if result and result.remarks %}
+    <div class="remarks-section">
+        <div class="rm-icon">📝</div>
+        <div class="rm-text"><strong>Teacher's Remarks:</strong> {{ result.remarks }}</div>
+    </div>
+    {% endif %}
+
+    <!-- Footer -->
+    <div class="card-footer">
+        <div class="sig-area"><div class="sig-line"></div><div class="sig-label">Class Teacher</div></div>
+        <div class="footer-note">This is a computer generated result card<br>{{ settings.school_name if settings else 'National School System' }}</div>
+        <div class="sig-area"><div class="sig-line"></div><div class="sig-label">Principal</div></div>
+    </div>
+</div>
+</body></html>

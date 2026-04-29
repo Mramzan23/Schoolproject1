@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head><title>Teacher Monthly Report</title>{% include 'admin/base_style.html' %}
+<style>
+.good{color:#10B981;font-weight:700}.avg{color:#F59E0B;font-weight:700}.bad{color:#EF4444;font-weight:700}
+.bar{height:8px;background:#E2E8F0;border-radius:4px;overflow:hidden;width:80px;display:inline-block;vertical-align:middle;margin-right:8px}
+.bar-fill{height:100%;border-radius:4px}
+</style></head>
+<body>
+{% include 'admin/sidebar.html' %}
+<div class="main">
+    <h1>📈 Teacher Monthly Attendance</h1>
+    <div style="display:flex;gap:12px;margin-bottom:20px">
+        <form method="GET" style="display:flex;gap:8px">
+            <input type="month" name="month" value="{{ selected_month }}"
+                style="padding:10px;border:2px solid #E2E8F0;border-radius:10px;outline:none">
+            <button type="submit" class="btn-main">Generate</button>
+        </form>
+        <a href="/admin/teacher-attendance/excel?month={{ selected_month }}" class="btn-main btn-green-main">📊 Excel</a>
+    </div>
+    <table>
+        <thead><tr><th>Emp ID</th><th>Name</th><th>Subject</th><th>Days Present</th><th>Attendance</th></tr></thead>
+        <tbody>
+            {% for r in report %}
+            {% set pct = ((r.total_present / 26) * 100)|int if r.total_present else 0 %}
+            <tr>
+                <td>{{ r.employee_id }}</td>
+                <td><strong>{{ r.name }}</strong></td>
+                <td>{{ r.subject }}</td>
+                <td><strong>{{ r.total_present }}</strong> / 26</td>
+                <td>
+                    <div class="bar"><div class="bar-fill" style="width:{{ pct }}%;background:{{ '#10B981' if pct>=75 else '#F59E0B' if pct>=50 else '#EF4444' }}"></div></div>
+                    <span class="{{ 'good' if pct>=75 else 'avg' if pct>=50 else 'bad' }}">{{ pct }}%</span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+</body></html>

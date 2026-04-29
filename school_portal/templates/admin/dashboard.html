@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head><title>Dashboard</title>{% include 'admin/base_style.html' %}
+<style>
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:30px}
+    .stat-card{background:#fff;border-radius:16px;padding:28px;border:1px solid #E2E8F0;transition:0.3s}
+    .stat-card:hover{box-shadow:0 8px 30px rgba(0,0,0,0.06)}
+    .stat-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .icon-box{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px}
+    .number{font-size:32px;font-weight:700;color:#0F172A}
+    .lbl{color:#64748B;font-size:13px;margin-top:4px}
+    .bg-blue{background:#EFF6FF}.bg-green{background:#F0FDF4}.bg-yellow{background:#FFFBEB}
+    .bg-red{background:#FEF2F2}.bg-purple{background:#FAF5FF}.bg-cyan{background:#ECFEFF}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+    .panel{background:#fff;border-radius:16px;border:1px solid #E2E8F0;padding:24px}
+    .panel h3{color:#0F172A;font-size:16px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #F1F5F9}
+    .li{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #F8FAFC;font-size:13px}
+    .li .nm{color:#1E293B;font-weight:600}.li .inf{color:#64748B;font-size:12px}
+    .li .tm{color:#10B981;font-weight:600;font-size:12px}
+    .li .am{color:#3B82F6;font-weight:700}
+</style></head>
+<body>
+{% include 'admin/sidebar.html' %}
+<div class="main">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:30px">
+        <h1>Dashboard</h1>
+        <div style="color:#64748B;font-size:14px;background:#fff;padding:10px 20px;border-radius:10px;border:1px solid #E2E8F0">📅 {{ today }}</div>
+    </div>
+    <div class="stats">
+        <div class="stat-card"><div class="stat-top"><div><div class="number">{{ total_students }}</div><div class="lbl">Total Students</div></div><div class="icon-box bg-blue">👨‍🎓</div></div></div>
+        <div class="stat-card"><div class="stat-top"><div><div class="number">{{ total_staff }}</div><div class="lbl">Total Staff</div></div><div class="icon-box bg-purple">👨‍🏫</div></div></div>
+        <div class="stat-card"><div class="stat-top"><div><div class="number">{{ today_present }}</div><div class="lbl">Present Today</div></div><div class="icon-box bg-green">✅</div></div></div>
+        <div class="stat-card"><div class="stat-top"><div><div class="number">Rs {{ "{:,}".format(total_collected) }}</div><div class="lbl">Total Collected</div></div><div class="icon-box bg-cyan">💵</div></div></div>
+        <div class="stat-card"><div class="stat-top"><div><div class="number">Rs {{ "{:,}".format(total_due) }}</div><div class="lbl">Total Due</div></div><div class="icon-box bg-red">⚠️</div></div></div>
+        <div class="stat-card"><div class="stat-top"><div><div class="number">{{ total_parents }}</div><div class="lbl">Parent Accounts</div></div><div class="icon-box bg-yellow">👨‍👧</div></div></div>
+    </div>
+    <div class="grid2">
+        <div class="panel"><h3>📋 Today's Attendance</h3>
+            {% for r in recent_attendance %}
+            <div class="li"><div><div class="nm">{{ r.name }}</div><div class="inf">{{ r.class_grade }} • {{ r.roll_no }}</div></div><div class="tm">{{ r.in_time }}</div></div>
+            {% endfor %}
+            {% if not recent_attendance %}<div style="text-align:center;color:#94A3B8;padding:30px">No records yet</div>{% endif %}
+        </div>
+        <div class="panel"><h3>💰 Recent Payments</h3>
+            {% for p in recent_payments %}
+            <div class="li"><div><div class="nm">{{ p.name }}</div><div class="inf">{{ p.month }}</div></div><div class="am">Rs {{ "{:,}".format(p.amount) }}</div></div>
+            {% endfor %}
+            {% if not recent_payments %}<div style="text-align:center;color:#94A3B8;padding:30px">No payments yet</div>{% endif %}
+        </div>
+    </div>
+</div>
+</body></html>

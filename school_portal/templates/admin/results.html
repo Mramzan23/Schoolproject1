@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head><title>Enter Results</title>{% include 'admin/base_style.html' %}
+<style>
+    .exam-info{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:24px;margin-bottom:25px;display:flex;gap:30px;flex-wrap:wrap}
+    .ei-item{}.ei-label{color:#64748B;font-size:12px;text-transform:uppercase;font-weight:700;letter-spacing:0.5px}.ei-val{color:#0F172A;font-size:18px;font-weight:700;margin-top:4px}
+    .marks-input{width:80px;padding:8px 12px;border:2px solid #E2E8F0;border-radius:8px;font-size:15px;text-align:center;font-weight:700}
+    .marks-input:focus{border-color:#3B82F6;outline:none}
+    .grade{font-weight:700;font-size:14px}
+    .grade-a{color:#10B981}.grade-b{color:#3B82F6}.grade-c{color:#F59E0B}.grade-d{color:#F97316}.grade-f{color:#EF4444}
+    .btn-save{padding:14px 40px;background:linear-gradient(135deg,#10B981,#059669);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;margin-top:20px}
+</style></head>
+<body>
+{% include 'admin/sidebar.html' %}
+<div class="main">
+    <a href="/admin/exams" style="color:#3B82F6;text-decoration:none;font-size:14px;display:inline-block;margin-bottom:20px">← Back to Exams</a>
+    <h1>📝 Enter Results</h1>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for cat,msg in messages %}
+            <div class="{{ 'flash-s' if cat=='success' else 'flash-e' }}">{{ msg }}</div>
+        {% endfor %}{% endif %}
+    {% endwith %}
+    <div class="exam-info">
+        <div class="ei-item"><div class="ei-label">Exam</div><div class="ei-val">{{ exam.exam_name }}</div></div>
+        <div class="ei-item"><div class="ei-label">Class</div><div class="ei-val">{{ exam.class_grade }}</div></div>
+        <div class="ei-item"><div class="ei-label">Subject</div><div class="ei-val">{{ exam.subject }}</div></div>
+        <div class="ei-item"><div class="ei-label">Total Marks</div><div class="ei-val">{{ exam.total_marks }}</div></div>
+        <div class="ei-item"><div class="ei-label">Date</div><div class="ei-val">{{ exam.exam_date }}</div></div>
+    </div>
+    <form method="POST">
+        <table>
+            <thead><tr><th>#</th><th>Roll No</th><th>Name</th><th>Marks / {{ exam.total_marks }}</th><th>Grade</th></tr></thead>
+            <tbody>
+                {% for s in students %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td><strong>{{ s.roll_no }}</strong>
+                        <input type="hidden" name="roll_no" value="{{ s.roll_no }}">
+                    </td>
+                    <td>{{ s.name }}</td>
+                    <td><input type="number" name="marks" class="marks-input" min="0" max="{{ exam.total_marks }}" value="{{ s.marks if s.marks is not none else '' }}" placeholder="0"></td>
+                    <td>
+                        {% if s.grade %}
+                        <span class="grade {{ 'grade-a' if s.grade in ['A+','A'] else 'grade-b' if s.grade=='B' else 'grade-c' if s.grade=='C' else 'grade-d' if s.grade=='D' else 'grade-f' }}">{{ s.grade }}</span>
+                        {% else %}—{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <button type="submit" class="btn-save">💾 Save All Results</button>
+    </form>
+</div>
+</body></html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head><title>Leave Requests</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:#F1F5F9;min-height:100vh}
+.topbar{background:linear-gradient(135deg,#D97706,#B45309);padding:0 30px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:100}
+.topbar h1{color:#fff;font-size:17px;font-weight:800}
+.nav-links{display:flex;align-items:center;gap:4px}
+.nav-links a{color:rgba(255,255,255,0.75);text-decoration:none;padding:8px 14px;border-radius:8px;font-weight:500;font-size:13px;transition:0.2s}
+.nav-links a:hover,.nav-links a.active-nav{color:#fff;background:rgba(255,255,255,0.15)}
+.nav-links .logout{color:#FDE68A;margin-left:8px}
+.content{padding:28px 36px;max-width:1000px;margin:0 auto}
+h2{color:#0F172A;font-size:22px;font-weight:800;margin-bottom:20px}
+.flash-s{background:#D1FAE5;color:#065F46;padding:14px;border-radius:12px;margin-bottom:20px;border:1px solid #A7F3D0;font-weight:600}
+.filter-bar{display:flex;gap:8px;margin-bottom:20px}
+.filter-btn{padding:8px 18px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:600;border:2px solid #E2E8F0;background:#fff;color:#475569;transition:0.2s}
+.filter-btn.active,.filter-btn:hover{background:#D97706;color:#fff;border-color:#D97706}
+.leave-card{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:22px;margin-bottom:12px;transition:0.2s}
+.leave-card:hover{box-shadow:0 4px 20px rgba(0,0,0,0.06)}
+.lc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.lc-name{font-size:16px;font-weight:800;color:#0F172A}
+.lc-meta{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
+.lc-tag{background:#FEF3C7;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:600;color:#92400E}
+.lc-date{background:#FEF3C7;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:700;color:#B45309}
+.status-badge{padding:5px 14px;border-radius:8px;font-size:12px;font-weight:700}
+.sb-pending{background:#FEF3C7;color:#92400E}
+.sb-approved{background:#D1FAE5;color:#065F46}
+.sb-rejected{background:#FEE2E2;color:#DC2626}
+.lc-reason{background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:12px 14px;font-size:13px;color:#92400E;margin:10px 0}
+.lc-actions{display:flex;gap:8px;margin-top:12px}
+.btn-approve{padding:9px 20px;background:linear-gradient(135deg,#10B981,#059669);color:#fff;text-decoration:none;border-radius:8px;font-weight:700;font-size:13px}
+.btn-reject{padding:9px 20px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;text-decoration:none;border-radius:8px;font-weight:700;font-size:13px}
+.approved-info{font-size:12px;color:#64748B;margin-top:8px}
+.no-data{text-align:center;padding:60px;color:#94A3B8;background:#fff;border-radius:16px;border:1px solid #E2E8F0}
+</style></head>
+<body>
+<div class="topbar">
+    <h1>🎓 Principal Portal</h1>
+    <div class="nav-links">
+        <a href="/principal/dashboard">📊 Dashboard</a>
+        <a href="/principal/leaves" class="active-nav">📝 Leave Requests</a>
+        <a href="/principal/attendance">📋 Attendance</a>
+        <a href="/principal/reports">📈 Reports</a>
+        <a href="/principal/logout" class="logout">Logout</a>
+    </div>
+</div>
+<div class="content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for cat,msg in messages %}
+            <div class="flash-s">{{ msg }}</div>
+        {% endfor %}{% endif %}
+    {% endwith %}
+    <h2>📝 Leave Requests ({{ leaves|length }})</h2>
+    <div class="filter-bar">
+        <a href="?status=all" class="filter-btn {{ 'active' if status_filter=='all' }}">All</a>
+        <a href="?status=pending" class="filter-btn {{ 'active' if status_filter=='pending' }}">⏳ Pending ({{ pending_count }})</a>
+        <a href="?status=approved" class="filter-btn {{ 'active' if status_filter=='approved' }}">✔ Approved</a>
+        <a href="?status=rejected" class="filter-btn {{ 'active' if status_filter=='rejected' }}">✘ Rejected</a>
+    </div>
+    {% for l in leaves %}
+    <div class="leave-card">
+        <div class="lc-top">
+            <div>
+                <div class="lc-name">{{ l.name }}</div>
+                <div class="lc-meta">
+                    <span class="lc-tag">📚 {{ l.subject }}</span>
+                    <span class="lc-tag">🏫 {{ l.class_grade }}</span>
+                    <span class="lc-tag">🪪 {{ l.employee_id }}</span>
+                    <span class="lc-date">📅 Leave Date: {{ l.leave_date }}</span>
+                    <span class="lc-tag">🕐 Applied: {{ l.created_at }}</span>
+                </div>
+            </div>
+            <span class="status-badge {{ 'sb-pending' if l.status=='Pending' else 'sb-approved' if l.status=='Approved' else 'sb-rejected' }}">
+                {{ l.status }}
+            </span>
+        </div>
+        <div class="lc-reason">📝 <strong>Reason:</strong> {{ l.reason }}</div>
+        {% if l.status == 'Pending' %}
+        <div class="lc-actions">
+            <a href="/principal/leaves/approve/{{ l.id }}" class="btn-approve"
+               onclick="return confirm('Approve leave for {{ l.name }}?')">✔ Approve Leave</a>
+            <a href="/principal/leaves/reject/{{ l.id }}" class="btn-reject"
+               onclick="return confirm('Reject leave for {{ l.name }}?')">✘ Reject Leave</a>
+        </div>
+        {% else %}
+        <div class="approved-info">
+            {{ l.status }} by {{ l.approved_by }} at {{ l.approved_at }}
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+    {% if not leaves %}
+    <div class="no-data">
+        <div style="font-size:48px;margin-bottom:12px">📝</div>
+        <div>No leave requests found</div>
+    </div>
+    {% endif %}
+</div>
+</body></html>

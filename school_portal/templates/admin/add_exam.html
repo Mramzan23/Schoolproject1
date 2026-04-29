@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head><title>Create Exam</title>{% include 'admin/base_style.html' %}
+<style>
+    .box{background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:40px;max-width:600px}
+    .box h2{color:#0F172A;font-size:20px;margin-bottom:25px}
+    .form-group{margin-bottom:18px}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .btn-save{width:100%;padding:14px;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;margin-top:10px}
+</style></head>
+<body>
+{% include 'admin/sidebar.html' %}
+<div class="main">
+    <a href="/admin/exams" style="color:#3B82F6;text-decoration:none;font-size:14px;display:inline-block;margin-bottom:20px">← Back</a>
+    <h1>➕ Create Exam</h1>
+    <div class="box">
+        <form method="POST">
+            <div class="form-group"><label>Exam Name</label>
+                <input type="text" name="exam_name" placeholder="e.g. Mid Term 2025" required></div>
+            <div class="row2">
+                <div class="form-group"><label>Class</label>
+                    <select name="class_grade" required>
+                        <option value="">Select</option>
+                        {% for c in classes %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+                    </select></div>
+                <div class="form-group"><label>Subject</label>
+                    <input type="text" name="subject" placeholder="e.g. Mathematics" required></div>
+            </div>
+            <div class="row2">
+                <div class="form-group"><label>Total Marks</label>
+                    <input type="number" name="total_marks" value="100" required></div>
+                <div class="form-group"><label>Exam Date</label>
+                    <input type="date" name="exam_date" required></div>
+            </div>
+            <button type="submit" class="btn-save">Create Exam →</button>
+        </form>
+    </div>
+</div>
+</body></html>

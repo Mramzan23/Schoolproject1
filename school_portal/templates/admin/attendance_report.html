@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head><title>Monthly Report</title>{% include 'admin/base_style.html' %}
+<style>
+    .good{color:#10B981;font-weight:700}.avg{color:#F59E0B;font-weight:700}.bad{color:#EF4444;font-weight:700}
+    .bar{height:8px;background:#E2E8F0;border-radius:4px;overflow:hidden;width:80px;display:inline-block;vertical-align:middle;margin-right:8px}
+    .bar-fill{height:100%;border-radius:4px}
+</style></head>
+<body>
+{% include 'admin/sidebar.html' %}
+<div class="main">
+    <h1>📈 Monthly Attendance Report</h1>
+    <form class="filters" method="GET">
+        <input type="month" name="month" value="{{ selected_month }}" style="max-width:200px">
+        <select name="class" style="max-width:200px">
+            <option value="">All Classes</option>
+            {% for c in classes %}<option value="{{ c }}" {{ 'selected' if c==class_filter }}>{{ c }}</option>{% endfor %}
+        </select>
+        <button type="submit" class="btn-main">Generate</button>
+    </form>
+    <table>
+        <thead><tr><th>Roll No</th><th>Name</th><th>Class</th><th>Days Present</th><th>Attendance %</th></tr></thead>
+        <tbody>
+            {% for r in report %}
+            {% set pct = ((r.total_present/26)*100)|int if r.total_present else 0 %}
+            <tr>
+                <td>{{ r.roll_no }}</td>
+                <td><strong>{{ r.name }}</strong></td>
+                <td>{{ r.class_grade }}</td>
+                <td><strong>{{ r.total_present }}</strong> / 26</td>
+                <td>
+                    <div class="bar"><div class="bar-fill" style="width:{{ pct }}%;background:{{ '#10B981' if pct>=75 else '#F59E0B' if pct>=50 else '#EF4444' }}"></div></div>
+                    <span class="{{ 'good' if pct>=75 else 'avg' if pct>=50 else 'bad' }}">{{ pct }}%</span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+</body></html>

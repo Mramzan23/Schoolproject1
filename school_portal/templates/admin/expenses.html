@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head><title>Expenses</title>{% include 'admin/base_style.html' %}
+<style>
+.grid{display:grid;grid-template-columns:380px 1fr;gap:25px}
+.box{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:28px;height:fit-content}
+.box h3{color:#0F172A;font-size:17px;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid #F1F5F9}
+.form-group{margin-bottom:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn-save{width:100%;padding:13px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer;margin-top:10px}
+.total-box{background:linear-gradient(135deg,#EF4444,#DC2626);border-radius:14px;padding:20px 24px;margin-bottom:20px;color:#fff;display:flex;justify-content:space-between;align-items:center}
+.total-box .tb-label{font-size:14px;opacity:0.8}
+.total-box .tb-amount{font-size:28px;font-weight:900}
+.cat-badge{padding:3px 10px;border-radius:6px;font-size:11px;font-weight:700;background:#F1F5F9;color:#475569}
+</style></head>
+<body>
+{% include 'admin/sidebar.html' %}
+<div class="main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for cat,msg in messages %}
+            <div class="{{ 'flash-s' if cat=='success' else 'flash-e' }}">{{ msg }}</div>
+        {% endfor %}{% endif %}
+    {% endwith %}
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <h1 style="margin:0">📉 Expenses</h1>
+        <div style="display:flex;gap:10px">
+            <form method="GET" style="display:flex;gap:8px">
+                <input type="month" name="month" value="{{ selected_month }}"
+                    style="padding:10px;border:2px solid #E2E8F0;border-radius:10px;outline:none">
+                <button type="submit" class="btn-main">Filter</button>
+            </form>
+            <a href="/admin/expenses/excel?month={{ selected_month }}" class="btn-main btn-green-main">📊 Excel</a>
+        </div>
+    </div>
+    <div class="grid">
+        <div class="box">
+            <h3>➕ Add Expense</h3>
+            <form method="POST">
+                <div class="form-group"><label>Title</label>
+                    <input type="text" name="title" placeholder="Expense title..." required></div>
+                <div class="row2">
+                    <div class="form-group"><label>Category</label>
+                        <select name="category" required>
+                            <option value="Utilities">Utilities</option>
+                            <option value="Maintenance">Maintenance</option>
+                            <option value="Stationery">Stationery</option>
+                            <option value="Furniture">Furniture</option>
+                            <option value="Salary">Salary</option>
+                            <option value="Event">Event</option>
+                            <option value="Other">Other</option>
+                        </select></div>
+                    <div class="form-group"><label>Amount (Rs)</label>
+                        <input type="number" name="amount" required></div>
+                </div>
+                <div class="row2">
+                    <div class="form-group"><label>Date</label>
+                        <input type="date" name="expense_date" required></div>
+                    <div class="form-group"><label>Paid To</label>
+                        <input type="text" name="paid_to" placeholder="Vendor name"></div>
+                </div>
+                <div class="form-group"><label>Remarks</label>
+                    <input type="text" name="remarks" placeholder="Optional..."></div>
+                <button type="submit" class="btn-save">Add Expense</button>
+            </form>
+        </div>
+        <div>
+            <div class="total-box">
+                <div><div class="tb-label">Total Expenses — {{ selected_month }}</div></div>
+                <div class="tb-amount">Rs {{ "{:,}".format(total) }}</div>
+            </div>
+            <table>
+                <thead><tr><th>Date</th><th>Title</th><th>Category</th><th>Amount</th><th>Paid To</th><th>Action</th></tr></thead>
+                <tbody>
+                    {% for e in expenses %}
+                    <tr>
+                        <td>{{ e.expense_date }}</td>
+                        <td><strong>{{ e.title }}</strong></td>
+                        <td><span class="cat-badge">{{ e.category }}</span></td>
+                        <td><strong>Rs {{ "{:,}".format(e.amount) }}</strong></td>
+                        <td>{{ e.paid_to if e.paid_to else "--" }}</td>
+                        <td><a href="/admin/expenses/delete/{{ e.id }}" class="btn-sm btn-red" onclick="return confirm('Delete?')">Del</a></td>
+                    </tr>
+                    {% endfor %}
+                    {% if not expenses %}
+                    <tr><td colspan="6" style="text-align:center;color:#94A3B8;padding:30px">No expenses this month</td></tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body></html>

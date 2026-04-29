@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head><title>Fee Report</title>{% include 'admin/base_style.html' %}
+<style>
+    .green{color:#10B981;font-weight:700}.red{color:#EF4444;font-weight:700}
+    .clear{background:#D1FAE5;color:#065F46;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:700}
+    .pending{background:#FEE2E2;color:#DC2626;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:700}
+</style></head>
+<body>
+{% include 'admin/sidebar.html' %}
+<div class="main">
+    <h1>📊 Fee Collection Report</h1>
+    <form class="filters" method="GET">
+        <select name="class" onchange="this.form.submit()" style="max-width:200px">
+            <option value="">All Classes</option>
+            {% for c in classes %}<option value="{{ c }}" {{ 'selected' if c==class_filter }}>{{ c }}</option>{% endfor %}
+        </select>
+    </form>
+    <table>
+        <thead><tr><th>Roll No</th><th>Name</th><th>Class</th><th>Total Fee</th><th>Paid</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>
+            {% for r in report %}
+            <tr>
+                <td>{{ r.roll_no }}</td><td><strong>{{ r.name }}</strong></td><td>{{ r.class_grade }}</td>
+                <td>Rs {{ "{:,}".format(r.total_fee if r.total_fee else 0) }}</td>
+                <td class="green">Rs {{ "{:,}".format(r.total_paid if r.total_paid else 0) }}</td>
+                <td class="red">Rs {{ "{:,}".format(r.total_due if r.total_due else 0) }}</td>
+                <td>{% if (r.total_due if r.total_due else 0)==0 %}<span class="clear">CLEAR</span>{% else %}<span class="pending">PENDING</span>{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+</body></html>

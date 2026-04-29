@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>My Attendance</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f2f5;min-height:100vh;padding-bottom:20px}
+        .topbar{background:linear-gradient(135deg,#1a73e8,#0d47a1);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+        .topbar a{color:#fff;text-decoration:none;font-size:14px;display:flex;align-items:center;gap:6px}
+        .topbar .title{color:#fff;font-size:16px;font-weight:600}
+        .container{padding:16px;max-width:600px;margin:0 auto}
+        .month-selector{background:#fff;border-radius:14px;padding:14px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.05);display:flex;align-items:center;gap:10px}
+        .month-selector input{flex:1;padding:10px 14px;border:2px solid #e8e8e8;border-radius:10px;font-size:14px;outline:none}
+        .month-selector input:focus{border-color:#1a73e8}
+        .month-selector button{background:#1a73e8;color:#fff;border:none;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer}
+        .att-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+        .att-box{background:#fff;border-radius:14px;padding:14px 10px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+        .att-box .a-num{font-size:24px;font-weight:800}
+        .att-box .a-label{font-size:11px;color:#888;margin-top:2px}
+        .att-box:nth-child(1) .a-num{color:#4caf50}
+        .att-box:nth-child(2) .a-num{color:#f44336}
+        .att-box:nth-child(3) .a-num{color:#2196f3}
+        .record-card{background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,.04);display:flex;justify-content:space-between;align-items:center}
+        .record-card .rc-date{font-size:14px;font-weight:600;color:#333}
+        .record-card .rc-time{font-size:12px;color:#888;margin-top:2px}
+        .rc-status{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;background:#e8f5e9;color:#2e7d32}
+        .monthly-card{background:#fff;border-radius:14px;padding:16px;margin-top:16px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+        .monthly-card h6{font-size:14px;font-weight:700;color:#333;margin-bottom:12px}
+        .monthly-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f5f5f5;font-size:13px}
+        .monthly-row:last-child{border-bottom:none}
+        .empty-box{text-align:center;padding:40px 20px;color:#999}
+        .empty-box i{font-size:48px;color:#ddd;display:block;margin-bottom:12px}
+    </style>
+</head>
+<body>
+<div class="topbar">
+    <a href="/teacher/dashboard"><i class="fas fa-arrow-left"></i> Back</a>
+    <span class="title">📅 My Attendance</span>
+    <span></span>
+</div>
+
+<div class="container">
+    <form class="month-selector" method="GET">
+        <input type="month" name="month" value="{{ selected_month }}">
+        <button type="submit"><i class="fas fa-search"></i> Go</button>
+    </form>
+
+    <div class="att-summary">
+        <div class="att-box">
+            <div class="a-num">{{ total_days }}</div>
+            <div class="a-label">Present</div>
+        </div>
+        <div class="att-box">
+            <div class="a-num">{{ 30 - total_days }}</div>
+            <div class="a-label">Absent</div>
+        </div>
+        <div class="att-box">
+            <div class="a-num">{{ ((total_days/30)*100)|int }}%</div>
+            <div class="a-label">Percentage</div>
+        </div>
+    </div>
+
+    {% if records %}
+        {% for r in records %}
+        <div class="record-card">
+            <div>
+                <div class="rc-date">{{ r.date }}</div>
+                <div class="rc-time">
+                    <i class="fas fa-sign-in-alt" style="color:#4caf50"></i> {{ r.in_time or '--' }}
+                    &nbsp;
+                    <i class="fas fa-sign-out-alt" style="color:#f44336"></i> {{ r.out_time or '--' }}
+                </div>
+            </div>
+            <span class="rc-status">✓ Present</span>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-box">
+            <i class="fas fa-calendar-times"></i>
+            <p>No attendance records for this month</p>
+        </div>
+    {% endif %}
+
+    {% if monthly_summary %}
+    <div class="monthly-card">
+        <h6>📊 Monthly Summary</h6>
+        {% for ms in monthly_summary %}
+        <div class="monthly-row">
+            <span style="color:#555">{{ ms.month }}</span>
+            <span style="font-weight:700;color:#1a73e8">{{ ms.days_present }} Days</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+</body>
+</html>

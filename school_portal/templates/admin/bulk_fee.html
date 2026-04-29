@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head><title>Bulk Fee</title>{% include 'admin/base_style.html' %}
+<style>
+    .box{background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:40px;max-width:600px}
+    .box h2{color:#0F172A;font-size:20px;margin-bottom:6px;padding-bottom:12px;border-bottom:1px solid #F1F5F9}
+    .box .sub{color:#64748B;font-size:13px;margin-bottom:20px}
+    .form-group{margin-bottom:18px}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .btn-save{width:100%;padding:14px;background:linear-gradient(135deg,#7C3AED,#6D28D9);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;margin-top:10px}
+</style></head>
+<body>
+{% include 'admin/sidebar.html' %}
+<div class="main">
+    <a href="/admin/fees" style="color:#3B82F6;text-decoration:none;font-size:14px;display:inline-block;margin-bottom:20px">← Back to Fees</a>
+    <h1>📦 Bulk Fee Add</h1>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for cat,msg in messages %}
+            <div class="{{ 'flash-s' if cat=='success' else 'flash-e' }}">{{ msg }}</div>
+        {% endfor %}{% endif %}
+    {% endwith %}
+    <div class="box">
+        <h2>Add Fee for Entire Class</h2>
+        <p class="sub">All students of selected class will get this fee record</p>
+        <form method="POST">
+            <div class="row2">
+                <div class="form-group">
+                    <label>Class</label>
+                    <select name="class_grade" required>
+                        <option value="">Select Class</option>
+                        {% for c in classes %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Fee Type</label>
+                    <select name="fee_type" required>
+                        <option value="Tuition">Tuition Fee</option>
+                        <option value="Exam">Exam Fee</option>
+                        <option value="Transport">Transport Fee</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Month / Period</label>
+                <input type="text" name="month" placeholder="e.g. January 2025" required>
+            </div>
+            <div class="row2">
+                <div class="form-group">
+                    <label>Amount (Rs)</label>
+                    <input type="number" name="amount" placeholder="5000" required>
+                </div>
+                <div class="form-group">
+                    <label>Due Date</label>
+                    <input type="date" name="due_date" required>
+                </div>
+            </div>
+            <button type="submit" class="btn-save">Add for All Students →</button>
+        </form>
+    </div>
+</div>
+</body></html>

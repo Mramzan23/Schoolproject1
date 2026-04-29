@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Leave</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f2f5;min-height:100vh;padding-bottom:20px}
+        .topbar{background:linear-gradient(135deg,#1a73e8,#0d47a1);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+        .topbar a{color:#fff;text-decoration:none;font-size:14px;display:flex;align-items:center;gap:6px}
+        .topbar .title{color:#fff;font-size:16px;font-weight:600}
+        .container{padding:16px;max-width:600px;margin:0 auto}
+        .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+        .stat-card{background:#fff;border-radius:14px;padding:14px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+        .stat-card .sc-num{font-size:22px;font-weight:800}
+        .stat-card .sc-label{font-size:11px;color:#888;margin-top:2px}
+        .stat-card:nth-child(1) .sc-num{color:#4caf50}
+        .stat-card:nth-child(2) .sc-num{color:#ff9800}
+        .stat-card:nth-child(3) .sc-num{color:#f44336}
+        .form-card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.05);margin-bottom:16px}
+        .form-group{margin-bottom:16px}
+        .form-group label{font-size:12px;font-weight:600;color:#555;display:block;margin-bottom:6px}
+        .form-group input,.form-group textarea{width:100%;padding:12px 14px;border:2px solid #e8e8e8;border-radius:12px;font-size:14px;outline:none;background:#fafafa;font-family:inherit}
+        .form-group input:focus,.form-group textarea:focus{border-color:#1a73e8;background:#fff}
+        .form-group textarea{resize:none;height:80px}
+        .btn-submit{width:100%;padding:14px;background:linear-gradient(135deg,#1a73e8,#0d47a1);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+        .btn-submit:active{transform:scale(.98)}
+        .section-label{font-size:13px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.5px;margin:16px 0 10px}
+        .leave-item{background:#fff;border-radius:12px;padding:14px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,.04);display:flex;justify-content:space-between;align-items:center}
+        .leave-item .li-date{font-size:14px;font-weight:600;color:#333}
+        .leave-item .li-reason{font-size:12px;color:#888;margin-top:2px}
+        .l-status{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700}
+        .l-status.approved{background:#e8f5e9;color:#2e7d32}
+        .l-status.pending{background:#fff3e0;color:#e65100}
+        .l-status.rejected{background:#ffebee;color:#c62828}
+        .flash-msg{padding:12px;border-radius:12px;margin-bottom:16px;font-size:13px;text-align:center}
+        .flash-msg.success{background:#dcfce7;color:#16a34a}
+        .flash-msg.error{background:#fee2e2;color:#dc2626}
+        .empty-box{text-align:center;padding:30px;color:#999}
+    </style>
+</head>
+<body>
+<div class="topbar">
+    <a href="/teacher/dashboard"><i class="fas fa-arrow-left"></i> Back</a>
+    <span class="title">🏖️ Leave</span>
+    <span></span>
+</div>
+
+<div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}
+            <div class="flash-msg {{ cat }}">{{ msg }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="sc-num">{{ stats.approved or 0 }}</div>
+            <div class="sc-label">Approved</div>
+        </div>
+        <div class="stat-card">
+            <div class="sc-num">{{ stats.pending or 0 }}</div>
+            <div class="sc-label">Pending</div>
+        </div>
+        <div class="stat-card">
+            <div class="sc-num">{{ stats.rejected or 0 }}</div>
+            <div class="sc-label">Rejected</div>
+        </div>
+    </div>
+
+    <form class="form-card" action="/teacher/leave" method="POST">
+        <div class="form-group">
+            <label><i class="far fa-calendar"></i> Leave Date *</label>
+            <input type="date" name="leave_date" required>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+            <label><i class="fas fa-pen"></i> Reason *</label>
+            <textarea name="reason" placeholder="Write your reason here..." required></textarea>
+        </div>
+    </form>
+    <button class="btn-submit" onclick="this.previousElementSibling.submit()">
+        <i class="fas fa-paper-plane"></i> Submit Leave
+    </button>
+
+    <div class="section-label">Leave History</div>
+
+    {% if leaves %}
+        {% for lv in leaves %}
+        <div class="leave-item">
+            <div>
+                <div class="li-date"><i class="far fa-calendar"></i> {{ lv.leave_date }}</div>
+                {% if lv.reason %}<div class="li-reason">{{ lv.reason[:50] }}</div>{% endif %}
+            </div>
+            <span class="l-status {{ lv.status|lower }}">{{ lv.status }}</span>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-box"><p>No leave records</p></div>
+    {% endif %}
+</div>
+</body>
+</html>

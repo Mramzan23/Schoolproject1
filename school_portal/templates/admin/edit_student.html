@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head><title>Edit Student</title>{% include 'admin/base_style.html' %}
+<style>
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+    .box{background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:30px}
+    .box h2{color:#0F172A;font-size:18px;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid #F1F5F9}
+    .form-group{margin-bottom:18px}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .current-img{width:100%;max-height:250px;object-fit:cover;border-radius:12px;border:3px solid #E2E8F0;margin-bottom:15px}
+    .upload-area{border:2px dashed #CBD5E1;border-radius:12px;padding:30px 20px;text-align:center;cursor:pointer;transition:0.3s;background:#F8FAFC}
+    .upload-area:hover{border-color:#3B82F6;background:#EFF6FF}
+    .upload-area .u-icon{font-size:36px;margin-bottom:8px}
+    .upload-area h3{color:#475569;font-size:14px;margin-bottom:4px}
+    .upload-area p{color:#94A3B8;font-size:11px}
+    #file-input{display:none}
+    #preview-new{width:100%;border-radius:12px;display:none;border:3px solid #10B981;margin-top:10px}
+    .file-info{background:#F0FDF4;border:1px solid #A7F3D0;border-radius:8px;padding:10px 14px;margin-top:10px;font-size:13px;color:#065F46;display:none;font-weight:600}
+    .btn-save{width:100%;padding:14px;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;margin-top:15px;transition:0.3s}
+    .btn-save:hover{box-shadow:0 8px 25px rgba(59,130,246,0.3)}
+    .note{color:#94A3B8;font-size:11px;margin-top:8px;text-align:center}
+</style></head>
+<body>
+{% include 'admin/sidebar.html' %}
+<div class="main">
+    <a href="/admin/student/{{ student.roll_no }}" style="color:#3B82F6;text-decoration:none;font-size:14px;display:inline-block;margin-bottom:20px">← Back to Profile</a>
+    <h1>✏️ Edit — {{ student.name }}</h1>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for cat,msg in messages %}
+            <div class="{{ 'flash-s' if cat=='success' else 'flash-e' }}">{{ msg }}</div>
+        {% endfor %}{% endif %}
+    {% endwith %}
+    <div class="grid">
+        <!-- Photo -->
+        <div class="box">
+            <h2>📷 Photo</h2>
+            <img src="/student/photo/{{ student.roll_no }}" class="current-img" id="current-img" alt="Current">
+            <img id="preview-new" alt="New preview">
+            <div class="upload-area" id="upload-area" onclick="document.getElementById('file-input').click()">
+                <div class="u-icon">🔄</div>
+                <h3>Click to change photo</h3>
+                <p>Leave unchanged to keep current photo</p>
+            </div>
+            <input type="file" id="file-input" accept="image/*">
+            <div class="file-info" id="file-info"></div>
+            <p class="note">Face must be clearly visible if updating photo</p>
+        </div>
+        <!-- Form -->
+        <div class="box">
+            <h2>📋 Information</h2>
+            <form method="POST" enctype="multipart/form-data" id="edit-form">
+                <input type="file" name="photo" id="hidden-file" accept="image/*" style="display:none">
+                <div class="form-group">
+                    <label>Roll Number</label>
+                    <input type="text" value="{{ student.roll_no }}" disabled style="color:#94A3B8;cursor:not-allowed">
+                </div>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="name" value="{{ student.name }}" required>
+                </div>
+                <div class="row2">
+                    <div class="form-group">
+                        <label>Role</label>
+                        <select name="role" required>
+                            <option value="Student"  {{ 'selected' if student.role=='Student' }}>Student</option>
+                            <option value="Teacher"  {{ 'selected' if student.role=='Teacher' }}>Teacher</option>
+                            <option value="Staff"    {{ 'selected' if student.role=='Staff' }}>Staff</option>
+                            <option value="Admin"    {{ 'selected' if student.role=='Admin' }}>Admin</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Class / Department</label>
+                        <input type="text" name="class_grade" value="{{ student.class_grade }}">
+                    </div>
+                </div>
+                <button type="submit" class="btn-save">💾 Save Changes</button>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    const fileInput  = document.getElementById('file-input');
+    const hiddenFile = document.getElementById('hidden-file');
+    const previewNew = document.getElementById('preview-new');
+    const currentImg = document.getElementById('current-img');
+    const uploadArea = document.getElementById('upload-area');
+    const fileInfo   = document.getElementById('file-info');
+
+    fileInput.addEventListener('change', () => {
+        const file = fileInput.files[0];
+        if (!file) return;
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        hiddenFile.files = dt.files;
+        const reader = new FileReader();
+        reader.onload = e => {
+            previewNew.src = e.target.result;
+            previewNew.style.display = 'block';
+            currentImg.style.display = 'none';
+        };
+        reader.readAsDataURL(file);
+        fileInfo.textContent = `✔ New photo: ${file.name}`;
+        fileInfo.style.display = 'block';
+        uploadArea.querySelector('h3').textContent = '✔ Photo selected — will be updated';
+        uploadArea.style.borderColor = '#10B981';
+        uploadArea.style.background = '#F0FDF4';
+    });
+</script>
+</body></html>

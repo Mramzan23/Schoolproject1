@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head><title>School Settings</title>{% include 'admin/base_style.html' %}
+<style>
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.box{background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:30px}
+.box h2{color:#0F172A;font-size:18px;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid #F1F5F9;display:flex;align-items:center;gap:8px}
+.fg{margin-bottom:16px}
+.btn-save{padding:14px 40px;background:linear-gradient(135deg,#6366F1,#3B82F6);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;margin-top:10px}
+.logo-preview{width:100px;height:100px;object-fit:contain;border:2px solid #E2E8F0;border-radius:14px;margin-bottom:10px}
+</style></head>
+<body>
+{% include 'admin/sidebar.html' %}
+<div class="main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for cat,msg in messages %}
+            <div class="{{ 'flash-s' if cat=='success' else 'flash-e' }}">{{ msg }}</div>
+        {% endfor %}{% endif %}
+    {% endwith %}
+    <h1>⚙️ School Settings</h1>
+    <form method="POST" enctype="multipart/form-data">
+        <div class="grid">
+            <div class="box">
+                <h2>🏫 School Information</h2>
+                {% if settings and settings.logo %}
+                <img src="/school/logo" class="logo-preview">
+                {% endif %}
+                <div class="fg"><label>School Logo</label>
+                    <input type="file" name="logo" accept="image/*"></div>
+                <div class="fg"><label>School Name</label>
+                    <input type="text" name="school_name" value="{{ settings.school_name if settings else '' }}" required></div>
+                <div class="fg"><label>Address</label>
+                    <input type="text" name="address" value="{{ settings.address if settings else '' }}"></div>
+                <div class="fg"><label>Phone</label>
+                    <input type="text" name="phone" value="{{ settings.phone if settings else '' }}"></div>
+                <div class="fg"><label>Email</label>
+                    <input type="email" name="email" value="{{ settings.email if settings else '' }}"></div>
+            </div>
+            <div class="box">
+                <h2>🏦 Bank Details (Fee Voucher)</h2>
+                <div class="fg"><label>Bank Name</label>
+                    <input type="text" name="bank_name" value="{{ settings.bank_name if settings else '' }}" placeholder="e.g. Meezan Bank"></div>
+                <div class="fg"><label>Account Number</label>
+                    <input type="text" name="account_no" value="{{ settings.account_no if settings else '' }}" placeholder="0000-0000000-0"></div>
+                <div class="fg"><label>Account Title</label>
+                    <input type="text" name="account_title" value="{{ settings.account_title if settings else '' }}" placeholder="National School System"></div>
+                <div class="fg"><label>Branch Name</label>
+                    <input type="text" name="branch_name" value="{{ settings.branch_name if settings else '' }}" placeholder="Main Branch"></div>
+            </div>
+        </div>
+        <button type="submit" class="btn-save">💾 Save Settings</button>
+    </form>
+</div>
+</body></html>

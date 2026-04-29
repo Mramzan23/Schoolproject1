@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Teacher Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+        body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f0f2f5;min-height:100vh;overflow-x:hidden}
+        .topbar{background:linear-gradient(135deg,#1a73e8,#0d47a1);padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top));position:fixed;top:0;left:0;right:0;z-index:100}
+        .topbar-main{display:flex;justify-content:space-between;align-items:center}
+        .back-btn{display:none;background:none;border:none;color:#fff;font-size:14px;padding:4px 8px;cursor:pointer;align-items:center;gap:6px}
+        .back-btn.show{display:flex}
+        .user-info{display:flex;align-items:center;gap:10px;color:#fff}
+        .user-avatar{width:38px;height:38px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px}
+        .user-name{font-size:15px;font-weight:600;line-height:1.2}
+        .user-class{font-size:11px;opacity:.8}
+        .page-title{display:none;color:#fff;font-size:16px;font-weight:600}
+        .btn-logout{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:6px 12px;border-radius:20px;font-size:12px;text-decoration:none}
+        .app-container{padding-top:66px;padding-bottom:75px}
+        .screen{display:none;animation:slideIn .3s ease}.screen.active{display:block}
+        @keyframes slideIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+        @keyframes slideBack{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:translateX(0)}}
+        .screen.slide-back{animation:slideBack .3s ease}
+        .greeting-section{background:linear-gradient(135deg,#1a73e8,#0d47a1);padding:80px 20px 30px;margin-top:-66px;color:#fff;border-radius:0 0 24px 24px}
+        .greeting-text{font-size:22px;font-weight:700}.greeting-sub{font-size:13px;opacity:.85;margin-top:2px}
+        .date-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);padding:6px 14px;border-radius:20px;font-size:12px;margin-top:12px}
+        .stats-row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:0 16px;margin-top:-20px}
+        .stat-box{background:#fff;border-radius:16px;padding:14px;box-shadow:0 4px 15px rgba(0,0,0,.08);text-align:center;cursor:pointer;transition:transform .2s}
+        .stat-box:active{transform:scale(.96)}
+        .stat-box .s-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-size:16px}
+        .stat-box:nth-child(1) .s-icon{background:#e8f5e9;color:#4caf50}
+        .stat-box:nth-child(2) .s-icon{background:#e3f2fd;color:#2196f3}
+        .stat-box:nth-child(3) .s-icon{background:#fff3e0;color:#ff9800}
+        .stat-box:nth-child(4) .s-icon{background:#f3e5f5;color:#9c27b0}
+        .stat-box .s-val{font-size:22px;font-weight:800;color:#222}
+        .stat-box .s-label{font-size:11px;color:#999;margin-top:2px}
+        .menu-section{padding:20px 16px 0}
+        .menu-section h6{font-size:14px;font-weight:700;color:#555;margin-bottom:12px;text-transform:uppercase;letter-spacing:.5px}
+        .menu-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+        .menu-item{background:#fff;border-radius:14px;padding:14px 6px;text-align:center;cursor:pointer;transition:all .2s;box-shadow:0 2px 8px rgba(0,0,0,.04);border:none;width:100%}
+        .menu-item:active{transform:scale(.94);background:#f5f5f5}
+        .menu-item .m-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;font-size:20px}
+        .menu-item .m-label{font-size:11px;font-weight:600;color:#555;line-height:1.3}
+        .home-notices{padding:20px 16px 10px}
+        .home-notices h6{font-size:14px;font-weight:700;color:#555;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
+        .notice-item{background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,.04);border-left:4px solid #1a73e8;cursor:pointer}
+        .notice-item:nth-child(odd){border-left-color:#ff9800}
+        .notice-item:active{background:#f8f8f8}
+        .notice-item .n-title{font-size:13px;font-weight:700;color:#333}
+        .notice-item .n-msg{font-size:12px;color:#777;margin-top:3px;line-height:1.4}
+        .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:6px 0;padding-bottom:max(6px,env(safe-area-inset-bottom));box-shadow:0 -2px 15px rgba(0,0,0,.08);z-index:100}
+        .nav-tab{display:flex;flex-direction:column;align-items:center;padding:4px 8px;border:none;background:none;color:#999;font-size:10px;font-weight:500;cursor:pointer;gap:2px;position:relative;transition:all .2s}
+        .nav-tab i{font-size:20px;transition:all .2s}
+        .nav-tab.active{color:#1a73e8}
+        .nav-tab.active i{transform:scale(1.15)}
+        .nav-tab.active::before{content:'';position:absolute;top:-6px;width:20px;height:3px;background:#1a73e8;border-radius:2px}
+        .toast-msg{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(100px);background:#333;color:#fff;padding:12px 24px;border-radius:12px;font-size:13px;z-index:200;transition:transform .3s ease;white-space:nowrap}
+        .toast-msg.show{transform:translateX(-50%) translateY(0)}
+        @media(max-width:360px){.menu-grid{grid-template-columns:repeat(3,1fr)}.stat-box .s-val{font-size:18px}.greeting-text{font-size:18px}}
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="topbar-main">
+        <button class="back-btn" id="backBtn" onclick="goHome()"><i class="fas fa-arrow-left"></i> Back</button>
+        <div class="user-info" id="userInfo">
+            <div class="user-avatar">👨‍🏫</div>
+            <div>
+                <div class="user-name">{{ teacher_name }}</div>
+                <div class="user-class">Class {{ teacher.class_grade }} • {{ teacher.subject }}</div>
+            </div>
+        </div>
+        <span class="page-title" id="pageTitle"></span>
+        <a href="/teacher/logout" class="btn-logout"><i class="fas fa-sign-out-alt"></i></a>
+    </div>
+</div>
+
+<div class="app-container">
+
+<!-- HOME -->
+<div class="screen active slide-back" id="screen-home">
+    <div class="greeting-section">
+        <div class="greeting-text" id="greetingText">Hello! 👋</div>
+        <div class="greeting-sub">Welcome back, {{ teacher_name }}</div>
+        <div class="date-badge"><i class="far fa-calendar-alt"></i> <span id="todayDate"></span></div>
+    </div>
+    <div class="stats-row">
+        <div class="stat-box" onclick="nav('/teacher/attendance')">
+            <div class="s-icon"><i class="fas fa-user-check"></i></div>
+            <div class="s-val" style="font-size:16px;color:{{ '#4caf50' if today_att else '#f44336' }}">{{ 'Present' if today_att else 'Absent' }}</div>
+            <div class="s-label">Today</div>
+        </div>
+        <div class="stat-box" onclick="nav('/teacher/attendance')">
+            <div class="s-icon"><i class="fas fa-calendar-check"></i></div>
+            <div class="s-val">{{ month_present }}</div>
+            <div class="s-label">Monthly Present</div>
+        </div>
+        <div class="stat-box" onclick="nav('/teacher/leave')">
+            <div class="s-icon"><i class="fas fa-plane-departure"></i></div>
+            <div class="s-val">{{ leave_count }}</div>
+            <div class="s-label">Approved Leaves</div>
+        </div>
+        <div class="stat-box" onclick="nav('/teacher/exams')">
+            <div class="s-icon"><i class="fas fa-file-alt"></i></div>
+            <div class="s-val">{{ exams_count }}</div>
+            <div class="s-label">Total Exams</div>
+        </div>
+    </div>
+    <div class="menu-section">
+        <h6>Menu</h6>
+        <div class="menu-grid">
+            <button class="menu-item" onclick="nav('/teacher/attendance')">
+                <div class="m-icon" style="background:#e3f2fd;color:#1a73e8"><i class="fas fa-calendar-alt"></i></div>
+                <div class="m-label">Attendance</div>
+            </button>
+            <button class="menu-item" onclick="nav('/teacher/exams')">
+                <div class="m-icon" style="background:#e8f5e9;color:#4caf50"><i class="fas fa-clipboard-list"></i></div>
+                <div class="m-label">My Exams</div>
+            </button>
+            <button class="menu-item" onclick="nav('/teacher/exams/add')">
+                <div class="m-icon" style="background:#dcfce7;color:#16a34a"><i class="fas fa-plus-circle"></i></div>
+                <div class="m-label">Create Exam</div>
+            </button>
+            <button class="menu-item" onclick="nav('/teacher/exams')">
+                <div class="m-icon" style="background:#fef3c7;color:#d97706"><i class="fas fa-upload"></i></div>
+                <div class="m-label">Upload Result</div>
+            </button>
+            <button class="menu-item" onclick="nav('/teacher/leave')">
+                <div class="m-icon" style="background:#fff3e0;color:#ff9800"><i class="fas fa-envelope-open-text"></i></div>
+                <div class="m-label">Leave</div>
+            </button>
+            <button class="menu-item" onclick="nav('/teacher/salary')">
+                <div class="m-icon" style="background:#f3e5f5;color:#9c27b0"><i class="fas fa-wallet"></i></div>
+                <div class="m-label">Salary</div>
+            </button>
+            <button class="menu-item" onclick="nav('/teacher/notices')">
+                <div class="m-icon" style="background:#fce4ec;color:#e91e63"><i class="fas fa-bullhorn"></i></div>
+                <div class="m-label">Notices</div>
+            </button>
+            <button class="menu-item" onclick="nav('/teacher/exams')">
+                <div class="m-icon" style="background:#e0f2f1;color:#009688"><i class="fas fa-chart-bar"></i></div>
+                <div class="m-label">Results</div>
+            </button>
+        </div>
+    </div>
+    <div class="home-notices">
+        <h6>📝 Recent Exams</h6>
+        {% if recent_exams %}
+            {% for ex in recent_exams[:3] %}
+            <div class="notice-item" onclick="nav('/teacher/exams')">
+                <div class="n-title">{{ ex.exam_name }} — {{ ex.subject }}</div>
+                <div class="n-msg"><i class="far fa-calendar"></i> {{ ex.exam_date }} • Class {{ ex.class_grade }}</div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="notice-item"><div class="n-msg" style="text-align:center;color:#999">No exams — <a href="/teacher/exams/add" style="color:#1a73e8;font-weight:600">Create one</a></div></div>
+        {% endif %}
+    </div>
+    <div class="home-notices">
+        <h6>📢 Notices</h6>
+        {% if notices %}
+            {% for n in notices[:3] %}
+            <div class="notice-item" onclick="nav('/teacher/notices')">
+                <div class="n-title">{{ n.title }}</div>
+                <div class="n-msg">{{ n.message[:60] }}...</div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="notice-item"><div class="n-msg" style="text-align:center;color:#999">No notices</div></div>
+        {% endif %}
+    </div>
+</div>
+</div>
+
+<div class="bottom-nav">
+    <button class="nav-tab active" onclick="nav('/teacher/dashboard')"><i class="fas fa-home"></i><span>Home</span></button>
+    <button class="nav-tab" onclick="nav('/teacher/exams')"><i class="fas fa-clipboard-list"></i><span>Exams</span></button>
+    <button class="nav-tab" onclick="nav('/teacher/exams/add')"><i class="fas fa-plus-circle"></i><span>Create</span></button>
+    <button class="nav-tab" onclick="nav('/teacher/attendance')"><i class="fas fa-calendar-check"></i><span>Attend</span></button>
+    <button class="nav-tab" onclick="nav('/teacher/salary')"><i class="fas fa-wallet"></i><span>Salary</span></button>
+</div>
+
+<div class="toast-msg" id="toastMsg"></div>
+
+<script>
+function nav(url){window.location.href=url}
+function setGreeting(){const h=new Date().getHours(),e=document.getElementById('greetingText');if(h<12)e.textContent='Good Morning! ☀️';else if(h<17)e.textContent='Good Afternoon! 🌤️';else e.textContent='Good Evening! 🌙'}
+function setDate(){document.getElementById('todayDate').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}
+setGreeting();setDate();
+</script>
+</body>
+</html>

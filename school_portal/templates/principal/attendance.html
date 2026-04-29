@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head><title>Attendance</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:#F1F5F9;min-height:100vh}
+.topbar{background:linear-gradient(135deg,#D97706,#B45309);padding:0 30px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:100}
+.topbar h1{color:#fff;font-size:17px;font-weight:800}
+.nav-links{display:flex;align-items:center;gap:4px}
+.nav-links a{color:rgba(255,255,255,0.75);text-decoration:none;padding:8px 14px;border-radius:8px;font-weight:500;font-size:13px;transition:0.2s}
+.nav-links a:hover,.nav-links a.active-nav{color:#fff;background:rgba(255,255,255,0.15)}
+.nav-links .logout{color:#FDE68A;margin-left:8px}
+.content{padding:28px 36px;max-width:1200px;margin:0 auto}
+h2{color:#0F172A;font-size:22px;font-weight:800;margin-bottom:20px}
+.filter{display:flex;gap:10px;margin-bottom:24px;align-items:center}
+.filter input{padding:10px 16px;border:2px solid #E2E8F0;border-radius:10px;font-size:14px;outline:none}
+.filter button{padding:10px 24px;background:#D97706;color:#fff;border:none;border-radius:10px;font-weight:600;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.sc{background:#fff;border-radius:14px;padding:18px;border:1px solid #E2E8F0;text-align:center}
+.sc .snum{font-size:26px;font-weight:800;margin-bottom:4px}
+.sc .slbl{color:#64748B;font-size:11px;font-weight:600;text-transform:uppercase}
+.green{color:#10B981}.red{color:#EF4444}.blue{color:#6366F1}.purple{color:#7C3AED}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{background:#fff;border-radius:16px;border:1px solid #E2E8F0;overflow:hidden}
+.panel-head{padding:14px 20px;background:#F8FAFC;border-bottom:1px solid #E2E8F0}
+.panel-head h3{font-size:15px;font-weight:700;color:#0F172A}
+table{width:100%;border-collapse:collapse}
+th{background:#F8FAFC;color:#475569;padding:12px 14px;text-align:left;font-size:11px;text-transform:uppercase;font-weight:700;border-bottom:1px solid #E2E8F0}
+td{padding:11px 14px;border-top:1px solid #F1F5F9;font-size:13px;color:#1E293B}
+.t-in{color:#10B981;font-weight:600}
+.t-out{color:#EF4444;font-weight:600}
+.ab-badge{background:#FEE2E2;color:#DC2626;padding:2px 8px;border-radius:5px;font-size:10px;font-weight:700}
+</style></head>
+<body>
+<div class="topbar">
+    <h1>🎓 Principal Portal</h1>
+    <div class="nav-links">
+        <a href="/principal/dashboard">📊 Dashboard</a>
+        <a href="/principal/leaves">📝 Leave Requests</a>
+        <a href="/principal/attendance" class="active-nav">📋 Attendance</a>
+        <a href="/principal/reports">📈 Reports</a>
+        <a href="/principal/logout" class="logout">Logout</a>
+    </div>
+</div>
+<div class="content">
+    <h2>📋 Daily Attendance</h2>
+    <form class="filter" method="GET">
+        <input type="date" name="date" value="{{ selected_date }}">
+        <button type="submit">Filter</button>
+    </form>
+    <div class="stats">
+        <div class="sc"><div class="snum green">{{ student_att|length }}</div><div class="slbl">Students Present</div></div>
+        <div class="sc"><div class="snum red">{{ absent_students|length }}</div><div class="slbl">Students Absent</div></div>
+        <div class="sc"><div class="snum green">{{ teacher_att|length }}</div><div class="slbl">Teachers Present</div></div>
+        <div class="sc"><div class="snum red">{{ absent_teachers|length }}</div><div class="slbl">Teachers Absent</div></div>
+    </div>
+    <div class="grid2">
+        <div class="panel">
+            <div class="panel-head"><h3>👨‍🏫 Teachers Present ({{ teacher_att|length }})</h3></div>
+            <table>
+                <thead><tr><th>Name</th><th>Subject</th><th>In</th><th>Out</th></tr></thead>
+                <tbody>
+                    {% for t in teacher_att %}
+                    <tr><td><strong>{{ t.name }}</strong></td><td>{{ t.subject }}</td>
+                    <td class="t-in">{{ t.in_time or '--' }}</td>
+                    <td class="t-out">{{ t.out_time or '--' }}</td></tr>
+                    {% endfor %}
+                    {% if not teacher_att %}<tr><td colspan="4" style="text-align:center;color:#94A3B8;padding:20px">No records</td></tr>{% endif %}
+                </tbody>
+            </table>
+        </div>
+        <div class="panel">
+            <div class="panel-head"><h3>👨‍🏫 Teachers Absent ({{ absent_teachers|length }})</h3></div>
+            <table>
+                <thead><tr><th>Name</th><th>Subject</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for t in absent_teachers %}
+                    <tr><td><strong>{{ t.name }}</strong></td><td>{{ t.subject }}</td>
+                    <td><span class="ab-badge">ABSENT</span></td></tr>
+                    {% endfor %}
+                    {% if not absent_teachers %}<tr><td colspan="3" style="text-align:center;color:#10B981;padding:20px">All present ✅</td></tr>{% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <br>
+    <div class="grid2">
+        <div class="panel">
+            <div class="panel-head"><h3>👨‍🎓 Students Present ({{ student_att|length }})</h3></div>
+            <table>
+                <thead><tr><th>Name</th><th>Class</th><th>In</th><th>Out</th></tr></thead>
+                <tbody>
+                    {% for s in student_att[:20] %}
+                    <tr><td><strong>{{ s.name }}</strong></td><td>{{ s.class_grade }}</td>
+                    <td class="t-in">{{ s.in_time or '--' }}</td>
+                    <td class="t-out">{{ s.out_time or '--' }}</td></tr>
+                    {% endfor %}
+                    {% if student_att|length > 20 %}<tr><td colspan="4" style="text-align:center;color:#94A3B8;font-size:12px;padding:10px">... and {{ student_att|length - 20 }} more</td></tr>{% endif %}
+                </tbody>
+            </table>
+        </div>
+        <div class="panel">
+            <div class="panel-head"><h3>👨‍🎓 Students Absent ({{ absent_students|length }})</h3></div>
+            <table>
+                <thead><tr><th>Name</th><th>Class</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for s in absent_students[:20] %}
+                    <tr><td><strong>{{ s.name }}</strong></td><td>{{ s.class_grade }}</td>
+                    <td><span class="ab-badge">ABSENT</span></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body></html>

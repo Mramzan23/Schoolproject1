@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head><title>Parents</title>{% include 'admin/base_style.html' %}
+<style>
+    .grid{display:grid;grid-template-columns:400px 1fr;gap:25px}
+    .box{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:30px;height:fit-content}
+    .box h3{color:#0F172A;font-size:17px;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid #F1F5F9}
+    .form-group{margin-bottom:16px}
+    .btn-save{width:100%;padding:13px;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer;margin-top:10px}
+</style></head>
+<body>
+{% include 'admin/sidebar.html' %}
+<div class="main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for cat,msg in messages %}
+            <div class="{{ 'flash-s' if cat=='success' else 'flash-e' }}">{{ msg }}</div>
+        {% endfor %}{% endif %}
+    {% endwith %}
+    <h1>👨‍👧 Parent Accounts</h1>
+    <div class="grid">
+        <div class="box">
+            <h3>Create New Account</h3>
+            <form method="POST">
+                <div class="form-group"><label>Father Name</label><input type="text" name="father_name" required></div>
+                <div class="form-group"><label>Phone (Login ID)</label><input type="text" name="phone" placeholder="03001234567" required></div>
+                <div class="form-group"><label>Password</label><input type="password" name="password" required></div>
+                <div class="form-group">
+                    <label>Link Student</label>
+                    <select name="student_roll" required>
+                        <option value="">Select Student</option>
+                        {% for s in students %}<option value="{{ s.roll_no }}">{{ s.roll_no }} — {{ s.name }} ({{ s.class_grade }})</option>{% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="btn-save">Create Account →</button>
+            </form>
+        </div>
+        <div>
+            <table>
+                <thead><tr><th>Father</th><th>Phone</th><th>Student</th><th>Class</th><th>Action</th></tr></thead>
+                <tbody>
+                    {% for p in parents %}
+                    <tr>
+                        <td><strong>{{ p.father_name }}</strong></td>
+                        <td>{{ p.phone }}</td>
+                        <td>{{ p.student_name }}</td>
+                        <td>{{ p.class_grade }}</td>
+                        <td><a href="/admin/parent/delete/{{ p.id }}" class="btn-sm btn-red" onclick="return confirm('Delete?')">Delete</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body></html>

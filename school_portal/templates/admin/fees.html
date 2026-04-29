@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head><title>Add Fee</title>{% include 'admin/base_style.html' %}
+<style>
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.box{background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:30px}
+.box h2{color:#0F172A;font-size:18px;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid #F1F5F9}
+.form-group{margin-bottom:18px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.search-wrap{position:relative}
+.search-wrap input{width:100%;padding:12px 16px 12px 44px;border:2px solid #E2E8F0;border-radius:10px;font-size:15px;outline:none;background:#F8FAFC}
+.search-wrap input:focus{border-color:#3B82F6;background:#fff}
+.search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#94A3B8}
+#student-list{border:2px solid #E2E8F0;border-radius:10px;max-height:280px;overflow-y:auto;background:#fff;display:none}
+.student-item{padding:12px 16px;cursor:pointer;border-bottom:1px solid #F1F5F9;display:flex;align-items:center;gap:12px}
+.student-item:hover{background:#EFF6FF}
+.student-item:last-child{border-bottom:none}
+.si-avatar{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,#6366F1,#3B82F6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;flex-shrink:0}
+.si-name{font-size:14px;font-weight:600;color:#1E293B}
+.si-info{font-size:12px;color:#94A3B8}
+.selected-student{background:#F0FDF4;border:2px solid #10B981;border-radius:10px;padding:14px 16px;display:none;align-items:center;gap:12px;margin-top:8px}
+.ss-name{font-size:15px;font-weight:700;color:#065F46}
+.ss-info{font-size:12px;color:#10B981}
+.btn-save{width:100%;padding:14px;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;margin-top:10px}
+</style>
+</head>
+<body>
+{% include 'admin/sidebar.html' %}
+<div class="main">
+    <a href="/admin/fees" style="color:#3B82F6;text-decoration:none;font-size:14px;display:inline-block;margin-bottom:20px">← Back to Fees</a>
+    <h1>➕ Add Fee Record</h1>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for cat,msg in messages %}
+            <div class="{{ 'flash-s' if cat=='success' else 'flash-e' }}">{{ msg }}</div>
+        {% endfor %}{% endif %}
+    {% endwith %}
+    <div class="grid">
+        <!-- Student Search -->
+        <div class="box">
+            <h2>🔍 Select Student</h2>
+            <div class="form-group">
+                <label>Search Student</label>
+                <div class="search-wrap">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="search-input" placeholder="Type name or roll number..." autocomplete="off">
+                </div>
+                <div id="student-list">
+                    {% for s in students %}
+                    <div class="student-item"
+                         data-roll="{{ s.roll_no }}"
+                         data-name="{{ s.name }}"
+                         data-class="{{ s.class_grade }}"
+                         onclick="selectStudent(this)">
+                        <div class="si-avatar">{{ s.name[0] }}</div>
+                        <div>
+                            <div class="si-name">{{ s.name }}</div>
+                            <div class="si-info">{{ s.roll_no }} • {{ s.class_grade }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="selected-student" id="selected-box">
+                    <div class="si-avatar" id="sel-avatar"></div>
+                    <div>
+                        <div class="ss-name" id="sel-name"></div>
+                        <div class="ss-info" id="sel-info"></div>
+                    </div>
+                    <button type="button" onclick="clearStudent()"
+                        style="margin-left:auto;background:none;border:none;color:#EF4444;cursor:pointer;font-size:18px">✕</button>
+                </div>
+            </div>
+        </div>
+        <!-- Fee Form -->
+        <div class="box">
+            <h2>💰 Fee Details</h2>
+            <form method="POST" id="fee-form">
+                <input type="hidden" name="roll_no" id="roll-no-input">
+                <div class="form-group">
+                    <label>Fee Type</label>
+                    <select name="fee_type" required>
+                        <option value="Tuition">Tuition Fee</option>
+                        <option value="Admission">Admission Fee</option>
+                        <option value="Exam">Exam Fee</option>
+                        <option value="Transport">Transport Fee</option>
+                        <option value="Lab">Lab Fee</option>
+                        <option value="Sports">Sports Fee</option>
+                        <option value="Library">Library Fee</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Month / Period</label>
+                    <input type="text" name="month" placeholder="e.g. January 2025" required>
+                </div>
+                <div class="row2">
+                    <div class="form-group">
+                        <label>Amount (Rs)</label>
+                        <input type="number" name="amount" placeholder="5000" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Due Date</label>
+                        <input type="date" name="due_date" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-save">Add Fee →</button>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+const allStudents = [
+    {% for s in students %}
+    { roll: "{{ s.roll_no }}", name: "{{ s.name }}", cls: "{{ s.class_grade }}" },
+    {% endfor %}
+];
+
+const searchInput = document.getElementById('search-input');
+const studentList = document.getElementById('student-list');
+const items = studentList.querySelectorAll('.student-item');
+
+searchInput.addEventListener('focus', () => {
+    studentList.style.display = 'block';
+});
+
+searchInput.addEventListener('input', () => {
+    const q = searchInput.value.toLowerCase();
+    let found = 0;
+    items.forEach(item => {
+        const name = item.dataset.name.toLowerCase();
+        const roll = item.dataset.roll.toLowerCase();
+        if (name.includes(q) || roll.includes(q)) {
+            item.style.display = 'flex'; found++;
+        } else {
+            item.style.display = 'none';
+        }
+    });
+    studentList.style.display = found > 0 ? 'block' : 'none';
+});
+
+document.addEventListener('click', e => {
+    if (!e.target.closest('.search-wrap') && !e.target.closest('#student-list')) {
+        studentList.style.display = 'none';
+    }
+});
+
+function selectStudent(el) {
+    const roll = el.dataset.roll;
+    const name = el.dataset.name;
+    const cls  = el.dataset.class;
+    document.getElementById('roll-no-input').value = roll;
+    document.getElementById('sel-avatar').textContent = name[0];
+    document.getElementById('sel-name').textContent = name;
+    document.getElementById('sel-info').textContent = `${roll} • ${cls}`;
+    document.getElementById('selected-box').style.display = 'flex';
+    searchInput.value = '';
+    studentList.style.display = 'none';
+    document.querySelector('.search-wrap').style.display = 'none';
+}
+
+function clearStudent() {
+    document.getElementById('roll-no-input').value = '';
+    document.getElementById('selected-box').style.display = 'none';
+    document.querySelector('.search-wrap').style.display = 'block';
+}
+
+document.getElementById('fee-form').addEventListener('submit', e => {
+    if (!document.getElementById('roll-no-input').value) {
+        e.preventDefault();
+        alert('Please select a student first!');
+    }
+});
+</script>
+</body></html>

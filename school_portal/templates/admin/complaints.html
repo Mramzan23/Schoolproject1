@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head><title>Complaints</title>{% include 'admin/base_style.html' %}
+<style>
+    .c-card{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:24px;margin-bottom:14px}
+    .c-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .c-head h4{color:#0F172A;font-size:16px}
+    .c-status{padding:4px 12px;border-radius:8px;font-size:11px;font-weight:700}
+    .s-pending{background:#FEF3C7;color:#92400E}
+    .s-replied{background:#D1FAE5;color:#065F46}
+    .c-from{color:#64748B;font-size:13px;margin-bottom:8px}
+    .c-msg{color:#1E293B;font-size:14px;line-height:1.6;padding:12px;background:#F8FAFC;border-radius:8px;margin-bottom:10px}
+    .c-reply{background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:12px;font-size:14px;color:#065F46}
+    .reply-form{display:flex;gap:10px;margin-top:10px}
+    .reply-form input{flex:1;padding:10px 14px;border:2px solid #E2E8F0;border-radius:8px;font-size:14px;outline:none}
+    .reply-form button{padding:10px 20px;background:#10B981;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer}
+</style></head>
+<body>
+{% include 'admin/sidebar.html' %}
+<div class="main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for cat,msg in messages %}
+            <div class="{{ 'flash-s' if cat=='success' else 'flash-e' }}">{{ msg }}</div>
+        {% endfor %}{% endif %}
+    {% endwith %}
+    <h1>📩 Complaints & Messages</h1>
+    {% for c in complaints %}
+    <div class="c-card">
+        <div class="c-head">
+            <h4>{{ c.subject }}</h4>
+            <span class="c-status {{ 's-pending' if c.status=='Pending' else 's-replied' }}">{{ c.status }}</span>
+        </div>
+        <div class="c-from">From: <strong>{{ c.father_name }}</strong> ({{ c.phone }}) — Student: {{ c.student_name }} — {{ c.created_at }}</div>
+        <div class="c-msg">{{ c.message }}</div>
+        {% if c.reply %}
+        <div class="c-reply">💬 <strong>Admin Reply:</strong> {{ c.reply }}</div>
+        {% else %}
+        <form class="reply-form" method="POST" action="/admin/complaints/reply/{{ c.id }}">
+            <input type="text" name="reply" placeholder="Type your reply..." required>
+            <button type="submit">Reply</button>
+        </form>
+        {% endif %}
+    </div>
+    {% endfor %}
+    {% if not complaints %}
+    <div style="text-align:center;padding:60px;color:#94A3B8">No complaints yet</div>
+    {% endif %}
+</div>
+</body></html>

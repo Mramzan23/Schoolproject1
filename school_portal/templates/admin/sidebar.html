@@ -1,0 +1,98 @@
+<div class="sidebar">
+    <div class="brand">🏫 <span>National</span> School</div>
+
+    <div class="section-label">Main</div>
+    <a href="/admin/dashboard"
+       class="{{ 'active' if request.path=='/admin/dashboard' else '' }}">
+        <span class="icon">📊</span> Dashboard
+    </a>
+    <a href="/admin/students"
+       class="{{ 'active' if 'students' in request.path and 'register' not in request.path else '' }}">
+        <span class="icon">👨‍🎓</span> Students
+    </a>
+    <a href="/admin/register"
+       class="{{ 'active' if 'register' in request.path else '' }}">
+        <span class="icon">➕</span> Register New
+    </a>
+
+    <div class="section-label">Finance</div>
+    <a href="/admin/fees"
+       class="{{ 'active' if request.path=='/admin/fees' else '' }}">
+        <span class="icon">💰</span> Fee Management
+    </a>
+    <a href="/admin/fees/add"
+       class="{{ 'active' if request.path=='/admin/fees/add' else '' }}">
+        <span class="icon">📝</span> Add Fee
+    </a>
+    <a href="/admin/fees/bulk"
+       class="{{ 'active' if request.path=='/admin/fees/bulk' else '' }}">
+        <span class="icon">📦</span> Bulk Fee
+    </a>
+    <a href="/admin/fee-report"
+       class="{{ 'active' if request.path=='/admin/fee-report' else '' }}">
+        <span class="icon">📊</span> Fee Report
+    </a>
+
+    <div class="section-label">Staff</div>
+    <a href="/admin/teachers"
+       class="{{ 'active' if request.path=='/admin/teachers' else '' }}">
+        <span class="icon">👨‍🏫</span> Teachers
+    </a>
+    <a href="/admin/teacher-attendance"
+       class="{{ 'active' if 'teacher-attendance' in request.path else '' }}">
+        <span class="icon">📋</span> Teacher Attendance
+    </a>
+    <a href="/admin/salary"
+       class="{{ 'active' if 'salary' in request.path else '' }}">
+        <span class="icon">💵</span> Salary
+    </a>
+    <a href="/admin/expenses"
+       class="{{ 'active' if 'expenses' in request.path else '' }}">
+        <span class="icon">📉</span> Expenses
+    </a>
+
+    <div class="section-label">Exams</div>
+    <a href="/admin/exams"
+       class="{{ 'active' if request.path=='/admin/exams' else '' }}">
+        <span class="icon">📝</span> Exams
+    </a>
+    <a href="/admin/result-report"
+       class="{{ 'active' if request.path=='/admin/result-report' else '' }}">
+        <span class="icon">🏆</span> Result Report
+    </a>
+
+    <div class="section-label">Records</div>
+    <a href="/admin/attendance"
+       class="{{ 'active' if request.path=='/admin/attendance' else '' }}">
+        <span class="icon">📋</span> Attendance
+    </a>
+    <a href="/admin/attendance/report"
+       class="{{ 'active' if 'attendance/report' in request.path else '' }}">
+        <span class="icon">📈</span> Monthly Report
+    </a>
+
+    <div class="section-label">Communication</div>
+    <a href="/admin/notices"
+       class="{{ 'active' if 'notices' in request.path else '' }}">
+        <span class="icon">📢</span> Notices
+    </a>
+    <a href="/admin/complaints"
+       class="{{ 'active' if 'complaints' in request.path else '' }}">
+        <span class="icon">📩</span> Complaints
+    </a>
+
+    <div class="section-label">System</div>
+    <a href="/admin/parents"
+       class="{{ 'active' if 'parents' in request.path else '' }}">
+        <span class="icon">👨‍👧</span> Parents
+    </a>
+    <a href="/admin/settings"
+       class="{{ 'active' if 'settings' in request.path else '' }}">
+        <span class="icon">⚙️</span> Settings
+    </a>
+
+    <a href="/admin/logout"
+       style="color:#EF4444; margin-top:20px; border-left-color:transparent !important">
+        <span class="icon">🚪</span> Logout
+    </a>
+</div>

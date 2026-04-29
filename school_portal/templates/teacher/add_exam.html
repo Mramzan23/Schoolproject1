@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Create Exam</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f2f5;min-height:100vh;padding-bottom:20px}
+        .topbar{background:linear-gradient(135deg,#1a73e8,#0d47a1);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+        .topbar a{color:#fff;text-decoration:none;font-size:14px;display:flex;align-items:center;gap:6px}
+        .topbar .title{color:#fff;font-size:16px;font-weight:600}
+        .container{padding:16px;max-width:600px;margin:0 auto}
+        .info-box{background:#fffbeb;border:1px solid #fcd34d;border-radius:12px;padding:12px 14px;margin-bottom:16px;display:flex;align-items:flex-start;gap:10px}
+        .info-box i{color:#d97706;font-size:16px;margin-top:2px}
+        .info-box p{font-size:12px;color:#92400e;line-height:1.5;margin:0}
+        .form-card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.05);margin-bottom:16px}
+        .form-group{margin-bottom:16px}
+        .form-group label{font-size:12px;font-weight:600;color:#555;display:block;margin-bottom:6px}
+        .form-group input{width:100%;padding:12px 14px;border:2px solid #e8e8e8;border-radius:12px;font-size:14px;outline:none;transition:border-color .2s;background:#fafafa}
+        .form-group input:focus{border-color:#1a73e8;background:#fff}
+        .form-group input[readonly]{background:#f0f0f0;color:#666}
+        .form-group small{font-size:11px;color:#999;display:block;margin-top:4px}
+        .two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+        .btn-submit{width:100%;padding:14px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+        .btn-submit:active{transform:scale(.98)}
+        .flash-msg{padding:12px;border-radius:12px;margin-bottom:16px;font-size:13px;text-align:center}
+        .flash-msg.success{background:#dcfce7;color:#16a34a;border:1px solid #86efac}
+        .flash-msg.error{background:#fee2e2;color:#dc2626;border:1px solid #fca5a5}
+    </style>
+</head>
+<body>
+<div class="topbar">
+    <a href="/teacher/exams"><i class="fas fa-arrow-left"></i> Back</a>
+    <span class="title">➕ Create Exam</span>
+    <span></span>
+</div>
+
+<div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}
+            <div class="flash-msg {{ cat }}">{{ msg }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="info-box">
+        <i class="fas fa-info-circle"></i>
+        <p>Exam will be created for <strong>Class {{ teacher.class_grade }}</strong>. After creating, you can upload results.</p>
+    </div>
+
+    <form action="/teacher/exams/add" method="POST">
+        <div class="form-card">
+            <div class="form-group">
+                <label><i class="fas fa-pen"></i> Exam Name *</label>
+                <input type="text" name="exam_name" placeholder="e.g. Mid Term, Final Exam, Unit Test" required>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-book"></i> Subject *</label>
+                <input type="text" name="subject" placeholder="e.g. Mathematics, English" value="{{ teacher.subject }}" required>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-graduation-cap"></i> Class</label>
+                <input type="text" name="class_grade" value="{{ teacher.class_grade }}" readonly>
+                <small>Auto-set from your assigned class</small>
+            </div>
+            <div class="two-col">
+                <div class="form-group">
+                    <label><i class="fas fa-star"></i> Total Marks *</label>
+                    <input type="number" name="total_marks" placeholder="100" min="1" max="1000" required>
+                </div>
+                <div class="form-group" style="margin-bottom:0">
+                    <label><i class="far fa-calendar"></i> Exam Date *</label>
+                    <input type="date" name="exam_date" required>
+                </div>
+            </div>
+        </div>
+        <button type="submit" class="btn-submit">
+            <i class="fas fa-check-circle"></i> Create Exam
+        </button>
+    </form>
+</div>
+</body>
+</html>

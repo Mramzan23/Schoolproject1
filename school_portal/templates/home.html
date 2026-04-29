@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>National School System</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html,body{
+    height:100%;
+    overflow:hidden;
+    font-family:'Inter',sans-serif;
+    background:#F8FAFC;
+}
+
+body{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+    padding:24px;
+    position:relative;
+}
+
+/* Subtle dot pattern */
+body::after{
+    content:'';
+    position:fixed;
+    inset:0;
+    background-image:radial-gradient(circle,rgba(99,102,241,0.06) 1px,transparent 1px);
+    background-size:28px 28px;
+    mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 30%,transparent 100%);
+    pointer-events:none;
+}
+
+/* ── Container ── */
+.container{
+    position:relative;
+    z-index:1;
+    text-align:center;
+    width:100%;
+    max-width:960px;
+}
+
+/* ── Brand ── */
+.brand{margin-bottom:36px}
+
+.brand-logo{
+    width:70px;height:70px;
+    background:linear-gradient(145deg,#4F46E5,#7C3AED);
+    border-radius:20px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:32px;
+    margin:0 auto 14px;
+    box-shadow:
+        0 0 0 6px rgba(79,70,229,0.08),
+        0 12px 32px rgba(79,70,229,0.22);
+}
+
+/* ── Brand name — crisp dark ── */
+.brand-name{
+    color:#0F172A;
+    font-size:26px;
+    font-weight:800;
+    letter-spacing:-0.8px;
+    margin-bottom:4px;
+    -webkit-font-smoothing:antialiased;
+}
+/* ── Subtitle — clear gray ── */
+.brand-sub{
+    color:#64748B;
+    font-size:13px;
+    font-weight:500;
+    -webkit-font-smoothing:antialiased;
+}
+
+/* Divider */
+.divider-line{
+    width:40px;height:2px;
+    background:linear-gradient(90deg,#4F46E5,#7C3AED);
+    border-radius:2px;
+    margin:0 auto 34px;
+    opacity:0.35;
+}
+
+/* ── Cards ── */
+.cards{
+    display:flex;
+    gap:14px;
+    justify-content:center;
+    margin-bottom:28px;
+    flex-wrap:nowrap;
+}
+
+.card{
+    width:210px;
+    flex-shrink:0;
+    background:#FFFFFF;
+    border:1px solid #E2E8F0;
+    border-radius:20px;
+    padding:26px 18px 22px;
+    text-decoration:none;
+    transition:all 0.28s cubic-bezier(0.34,1.56,0.64,1);
+    position:relative;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    box-shadow:0 1px 3px rgba(0,0,0,0.04);
+}
+
+/* Top accent line */
+.card::before{
+    content:'';
+    position:absolute;
+    top:0;left:0;right:0;
+    height:3px;
+    border-radius:20px 20px 0 0;
+    opacity:0;
+    transition:opacity 0.25s;
+}
+.card:hover{
+    transform:translateY(-7px);
+    box-shadow:0 16px 40px rgba(0,0,0,0.1);
+    border-color:transparent;
+}
+.card:hover::before{opacity:1}
+
+/* Per card accent */
+.c-admin{--accent:#4F46E5;--accent-light:#EEF2FF;--accent-mid:rgba(79,70,229,0.1)}
+.c-admin::before{background:linear-gradient(90deg,#4F46E5,#7C3AED)}
+.c-admin:hover{box-shadow:0 16px 40px rgba(79,70,229,0.14)}
+
+.c-principal{--accent:#B45309;--accent-light:#FFFBEB;--accent-mid:rgba(180,83,9,0.09)}
+.c-principal::before{background:linear-gradient(90deg,#D97706,#F59E0B)}
+.c-principal:hover{box-shadow:0 16px 40px rgba(217,119,6,0.12)}
+
+.c-teacher{--accent:#6D28D9;--accent-light:#F5F3FF;--accent-mid:rgba(109,40,217,0.09)}
+.c-teacher::before{background:linear-gradient(90deg,#7C3AED,#9333EA)}
+.c-teacher:hover{box-shadow:0 16px 40px rgba(124,58,237,0.13)}
+
+.c-parent{--accent:#0F766E;--accent-light:#F0FDFA;--accent-mid:rgba(15,118,110,0.09)}
+.c-parent::before{background:linear-gradient(90deg,#0D9488,#10B981)}
+.c-parent:hover{box-shadow:0 16px 40px rgba(13,148,136,0.12)}
+
+/* Card icon */
+.card-icon{
+    width:52px;height:52px;
+    border-radius:14px;
+    background:var(--accent-light);
+    border:1px solid rgba(0,0,0,0.05);
+    display:flex;align-items:center;justify-content:center;
+    font-size:24px;
+    margin-bottom:13px;
+    position:relative;z-index:1;
+    transition:transform 0.28s;
+}
+.card:hover .card-icon{
+    transform:scale(1.08);
+    background:var(--accent-mid);
+}
+
+/* Arrow */
+.card-arr{
+    position:absolute;top:13px;right:13px;
+    font-size:11px;
+    color:#CBD5E1;
+    transition:0.25s;
+    z-index:1;
+}
+.card:hover .card-arr{
+    color:var(--accent);
+    transform:translate(2px,-2px);
+}
+
+/* ── Card title — strong dark ── */
+.card-title{
+    font-size:14px;
+    font-weight:700;
+    color:#0F172A;
+    margin-bottom:5px;
+    position:relative;z-index:1;
+    -webkit-font-smoothing:antialiased;
+}
+
+/* ── Card sub — clear readable ── */
+.card-sub{
+    font-size:11px;
+    color:#64748B;
+    line-height:1.55;
+    margin-bottom:14px;
+    position:relative;z-index:1;
+    -webkit-font-smoothing:antialiased;
+}
+
+/* ── Badge ── */
+.card-badge{
+    font-size:10px;
+    font-weight:600;
+    padding:4px 10px;
+    border-radius:20px;
+    letter-spacing:0.3px;
+    text-transform:uppercase;
+    background:var(--accent-light);
+    color:var(--accent);
+    border:1px solid rgba(0,0,0,0.05);
+    position:relative;z-index:1;
+    transition:0.25s;
+    -webkit-font-smoothing:antialiased;
+}
+.card:hover .card-badge{background:var(--accent-mid)}
+
+/* ── Stats Bar ── */
+.stats-bar{
+    display:flex;
+    align-items:stretch;
+    background:#FFFFFF;
+    border:1px solid #E2E8F0;
+    border-radius:14px;
+    overflow:hidden;
+    max-width:840px;
+    margin:0 auto 16px;
+    width:100%;
+    box-shadow:0 1px 3px rgba(0,0,0,0.04);
+}
+
+.stat-item{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    padding:14px 10px;
+    position:relative;
+    transition:background 0.2s;
+}
+.stat-item:hover{background:#F8FAFC}
+.stat-item::after{
+    content:'';
+    position:absolute;
+    right:0;top:22%;bottom:22%;
+    width:1px;
+    background:#F1F5F9;
+}
+.stat-item:last-child::after{display:none}
+
+.stat-icon{
+    font-size:16px;
+    flex-shrink:0;
+    opacity:0.7;
+}
+.stat-text{}
+
+/* ── Stat value — dark & clear ── */
+.stat-value{
+    font-size:13px;
+    font-weight:700;
+    color:#1E293B;
+    line-height:1;
+    text-align:left;
+    -webkit-font-smoothing:antialiased;
+}
+
+/* ── Stat label — readable gray ── */
+.stat-label{
+    font-size:10px;
+    font-weight:500;
+    color:#94A3B8;
+    line-height:1.3;
+    text-align:left;
+    white-space:nowrap;
+    margin-top:2px;
+    -webkit-font-smoothing:antialiased;
+}
+
+/* ── Footer ── */
+.footer{
+    color:#94A3B8;
+    font-size:11px;
+    font-weight:400;
+    -webkit-font-smoothing:antialiased;
+}
+
+/* ── Responsive ── */
+@media(max-width:880px){
+    .cards{gap:10px}
+    .card{width:180px;padding:22px 14px 18px}
+    .brand-name{font-size:22px}
+}
+@media(max-width:700px){
+    .cards{
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:10px;
+        max-width:380px;
+        margin:0 auto 24px;
+    }
+    .card{width:100%;flex-shrink:unset}
+    .stat-item{flex-direction:column;gap:4px;padding:12px 6px}
+    .stat-value,.stat-label{text-align:center}
+    .brand-name{font-size:20px}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Brand -->
+    <div class="brand">
+        <div class="brand-logo">🏫</div>
+        <div class="brand-name">National School System</div>
+        <div class="brand-sub">AI-Powered Smart Education Management</div>
+    </div>
+
+    <div class="divider-line"></div>
+
+    <!-- Cards -->
+    <div class="cards">
+        <a href="/admin/login" class="card c-admin">
+            <div class="card-arr">↗</div>
+            <div class="card-icon">👨‍💼</div>
+            <div class="card-title">Admin Portal</div>
+            <div class="card-sub">Full administration, fees & reports</div>
+            <div class="card-badge">Full Access</div>
+        </a>
+
+        <a href="/principal/login" class="card c-principal">
+            <div class="card-arr">↗</div>
+            <div class="card-icon">🎓</div>
+            <div class="card-title">Principal Portal</div>
+            <div class="card-sub">Leave approvals & oversight</div>
+            <div class="card-badge">Management</div>
+        </a>
+
+        <a href="/teacher/login" class="card c-teacher">
+            <div class="card-arr">↗</div>
+            <div class="card-icon">👨‍🏫</div>
+            <div class="card-title">Teacher Portal</div>
+            <div class="card-sub">Attendance, exams & salary</div>
+            <div class="card-badge">Staff Access</div>
+        </a>
+
+        <a href="/parent/login" class="card c-parent">
+            <div class="card-arr">↗</div>
+            <div class="card-icon">👨‍👧</div>
+            <div class="card-title">Parent Portal</div>
+            <div class="card-sub">Fees, attendance & results</div>
+            <div class="card-badge">Parent Access</div>
+        </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-bar">
+        <div class="stat-item">
+            <div class="stat-icon">🤖</div>
+            <div class="stat-text">
+                <div class="stat-value">AI</div>
+                <div class="stat-label">Face Recognition</div>
+            </div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-icon">🚪</div>
+            <div class="stat-text">
+                <div class="stat-value">4</div>
+                <div class="stat-label">User Portals</div>
+            </div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-icon">👥</div>
+            <div class="stat-text">
+                <div class="stat-value">100+</div>
+                <div class="stat-label">Concurrent Users</div>
+            </div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-icon">⏰</div>
+            <div class="stat-text">
+                <div class="stat-value">24/7</div>
+                <div class="stat-label">Always Online</div>
+            </div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-icon">🔒</div>
+            <div class="stat-text">
+                <div class="stat-value">SSL</div>
+                <div class="stat-label">Secure System</div>
+            </div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-icon">📡</div>
+            <div class="stat-text">
+                <div class="stat-value">Live</div>
+                <div class="stat-label">Real-time Data</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">© 2025 National School System — All Rights Reserved</div>
+
+</div>
+</body>
+</html>

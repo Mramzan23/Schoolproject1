@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head><title>Register New</title>{% include 'admin/base_style.html' %}
+<style>
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+    .box{background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:30px}
+    .box h2{color:#0F172A;font-size:18px;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid #F1F5F9}
+    .form-group{margin-bottom:18px}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .btn-submit{width:100%;padding:15px;background:linear-gradient(135deg,#10B981,#059669);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;margin-top:10px;transition:0.3s}
+    .btn-submit:hover{box-shadow:0 8px 25px rgba(16,185,129,0.4);transform:translateY(-2px)}
+    /* Upload area */
+    .upload-area{border:2px dashed #CBD5E1;border-radius:12px;padding:40px 20px;text-align:center;cursor:pointer;transition:0.3s;background:#F8FAFC}
+    .upload-area:hover,.upload-area.drag{border-color:#3B82F6;background:#EFF6FF}
+    .upload-area .u-icon{font-size:48px;margin-bottom:10px}
+    .upload-area h3{color:#475569;font-size:15px;margin-bottom:5px}
+    .upload-area p{color:#94A3B8;font-size:12px}
+    #file-input{display:none}
+    #preview-img{width:100%;max-height:280px;object-fit:cover;border-radius:12px;display:none;border:3px solid #10B981;margin-top:15px}
+    .file-info{background:#F0FDF4;border:1px solid #A7F3D0;border-radius:8px;padding:10px 14px;margin-top:12px;font-size:13px;color:#065F46;display:none;font-weight:600}
+    .note{color:#94A3B8;font-size:11px;margin-top:6px;text-align:center}
+</style></head>
+<body>
+{% include 'admin/sidebar.html' %}
+<div class="main">
+    <h1>➕ Register New Student / Staff</h1>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for cat,msg in messages %}
+            <div class="{{ 'flash-s' if cat=='success' else 'flash-e' }}">{{ msg }}</div>
+        {% endfor %}{% endif %}
+    {% endwith %}
+    <div class="grid">
+        <!-- Photo Upload -->
+        <div class="box">
+            <h2>📷 Upload Photo</h2>
+            <div class="upload-area" id="upload-area" onclick="document.getElementById('file-input').click()">
+                <div class="u-icon">📁</div>
+                <h3>Click to select photo</h3>
+                <p>Or drag & drop here</p>
+                <p style="margin-top:6px">JPG, PNG, JPEG supported</p>
+            </div>
+            <input type="file" id="file-input" accept="image/*">
+            <img id="preview-img" alt="Preview">
+            <div class="file-info" id="file-info">✔ Photo selected</div>
+            <p class="note">Make sure face is clearly visible in the photo</p>
+        </div>
+        <!-- Form -->
+        <div class="box">
+            <h2>📋 Student Information</h2>
+            <form method="POST" enctype="multipart/form-data" id="reg-form">
+                <input type="file" name="photo" id="hidden-file" accept="image/*" style="display:none" required>
+                <div class="form-group">
+                    <label>Roll Number / ID</label>
+                    <input type="text" name="roll_no" placeholder="e.g. STU-001" required>
+                </div>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="name" placeholder="Enter full name" required>
+                </div>
+                <div class="row2">
+                    <div class="form-group">
+                        <label>Role</label>
+                        <select name="role" required>
+                            <option value="Student">Student</option>
+                            <option value="Teacher">Teacher</option>
+                            <option value="Staff">Staff</option>
+                            <option value="Admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Class / Department</label>
+                        <input type="text" name="class_grade" placeholder="e.g. Class 8">
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit" id="btn-submit">✅ Register</button>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    const uploadArea = document.getElementById('upload-area');
+    const fileInput  = document.getElementById('file-input');
+    const hiddenFile = document.getElementById('hidden-file');
+    const previewImg = document.getElementById('preview-img');
+    const fileInfo   = document.getElementById('file-info');
+    const regForm    = document.getElementById('reg-form');
+
+    fileInput.addEventListener('change', handleFile);
+
+    // Drag & drop
+    uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('drag'); });
+    uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag'));
+    uploadArea.addEventListener('drop', e => {
+        e.preventDefault();
+        uploadArea.classList.remove('drag');
+        if (e.dataTransfer.files[0]) {
+            fileInput.files = e.dataTransfer.files;
+            handleFile();
+        }
+    });
+
+    function handleFile() {
+        const file = fileInput.files[0];
+        if (!file) return;
+        // Transfer to hidden input that form uses
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        hiddenFile.files = dt.files;
+        // Preview
+        const reader = new FileReader();
+        reader.onload = e => {
+            previewImg.src = e.target.result;
+            previewImg.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+        fileInfo.textContent = `✔ ${file.name} (${(file.size/1024).toFixed(0)} KB)`;
+        fileInfo.style.display = 'block';
+        uploadArea.style.display = 'none';
+    }
+
+    regForm.addEventListener('submit', e => {
+        if (!hiddenFile.files[0]) {
+            e.preventDefault();
+            uploadArea.style.border = '2px dashed #EF4444';
+            uploadArea.style.background = '#FEF2F2';
+            uploadArea.querySelector('h3').textContent = '⚠️ Please select a photo!';
+            uploadArea.querySelector('h3').style.color = '#DC2626';
+        }
+    });
+</script>
+</body></html>

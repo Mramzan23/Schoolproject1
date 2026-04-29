@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head><title>Reports</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:#F1F5F9;min-height:100vh}
+.topbar{background:linear-gradient(135deg,#D97706,#B45309);padding:0 30px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:100}
+.topbar h1{color:#fff;font-size:17px;font-weight:800}
+.nav-links{display:flex;align-items:center;gap:4px}
+.nav-links a{color:rgba(255,255,255,0.75);text-decoration:none;padding:8px 14px;border-radius:8px;font-weight:500;font-size:13px;transition:0.2s}
+.nav-links a:hover,.nav-links a.active-nav{color:#fff;background:rgba(255,255,255,0.15)}
+.nav-links .logout{color:#FDE68A;margin-left:8px}
+.content{padding:28px 36px;max-width:1100px;margin:0 auto}
+h2{color:#0F172A;font-size:22px;font-weight:800;margin-bottom:20px}
+.filter{display:flex;gap:10px;margin-bottom:24px;align-items:center}
+.filter input{padding:10px 16px;border:2px solid #E2E8F0;border-radius:10px;font-size:14px;outline:none}
+.filter button{padding:10px 24px;background:#D97706;color:#fff;border:none;border-radius:10px;font-weight:600;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}
+.sc{background:#fff;border-radius:14px;padding:22px;border:1px solid #E2E8F0;text-align:center}
+.sc .snum{font-size:28px;font-weight:800;margin-bottom:4px}
+.sc .slbl{color:#64748B;font-size:12px;font-weight:600;text-transform:uppercase}
+.green{color:#10B981}.red{color:#EF4444}.blue{color:#6366F1}.amber{color:#F59E0B}
+table{width:100%;background:#fff;border-collapse:collapse;border-radius:14px;overflow:hidden;border:1px solid #E2E8F0}
+th{background:#F8FAFC;color:#475569;padding:12px 16px;text-align:left;font-size:12px;text-transform:uppercase;font-weight:700;border-bottom:1px solid #E2E8F0}
+td{padding:12px 16px;border-top:1px solid #F1F5F9;font-size:14px;color:#1E293B}
+.bar{height:8px;background:#E2E8F0;border-radius:4px;overflow:hidden;width:100px;display:inline-block;vertical-align:middle;margin-right:8px}
+.bar-fill{height:100%;border-radius:4px}
+</style></head>
+<body>
+<div class="topbar">
+    <h1>🎓 Principal Portal</h1>
+    <div class="nav-links">
+        <a href="/principal/dashboard">📊 Dashboard</a>
+        <a href="/principal/leaves">📝 Leave Requests</a>
+        <a href="/principal/attendance">📋 Attendance</a>
+        <a href="/principal/reports" class="active-nav">📈 Reports</a>
+        <a href="/principal/logout" class="logout">Logout</a>
+    </div>
+</div>
+<div class="content">
+    <h2>📈 School Reports</h2>
+    <form class="filter" method="GET">
+        <input type="month" name="month" value="{{ selected_month }}">
+        <button type="submit">Generate</button>
+    </form>
+    <div class="stats">
+        <div class="sc"><div class="snum green">Rs {{ "{:,}".format(fee_collected) }}</div><div class="slbl">Fee Collected</div></div>
+        <div class="sc"><div class="snum red">Rs {{ "{:,}".format(fee_pending) }}</div><div class="slbl">Fee Pending</div></div>
+        <div class="sc"><div class="snum amber">Rs {{ "{:,}".format(salary_paid) }}</div><div class="slbl">Salary Paid</div></div>
+        <div class="sc"><div class="snum red">Rs {{ "{:,}".format(expenses) }}</div><div class="slbl">Expenses</div></div>
+    </div>
+    <h2 style="margin-bottom:14px">📊 Class-wise Attendance Today</h2>
+    <table>
+        <thead><tr><th>Class</th><th>Total Students</th><th>Present Today</th><th>Attendance %</th></tr></thead>
+        <tbody>
+            {% for r in class_report %}
+            {% set pct = ((r.present_today / r.total_students) * 100)|int if r.total_students else 0 %}
+            <tr>
+                <td><strong>{{ r.class_grade }}</strong></td>
+                <td>{{ r.total_students }}</td>
+                <td>{{ r.present_today }}</td>
+                <td>
+                    <div class="bar"><div class="bar-fill" style="width:{{ pct }}%;background:{{ '#10B981' if pct>=75 else '#F59E0B' if pct>=50 else '#EF4444' }}"></div></div>
+                    <span style="font-weight:700;color:{{ '#10B981' if pct>=75 else '#F59E0B' if pct>=50 else '#EF4444' }}">{{ pct }}%</span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+</body></html>

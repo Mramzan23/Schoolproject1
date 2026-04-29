@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>My Salary</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f2f5;min-height:100vh;padding-bottom:20px}
+        .topbar{background:linear-gradient(135deg,#1a73e8,#0d47a1);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+        .topbar a{color:#fff;text-decoration:none;font-size:14px;display:flex;align-items:center;gap:6px}
+        .topbar .title{color:#fff;font-size:16px;font-weight:600}
+        .container{padding:16px;max-width:600px;margin:0 auto}
+        .summary-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+        .sum-box{background:#fff;border-radius:14px;padding:14px 10px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+        .sum-box .sb-num{font-size:18px;font-weight:800}
+        .sum-box .sb-label{font-size:10px;color:#888;margin-top:2px}
+        .sum-box:nth-child(1) .sb-num{color:#1a73e8}
+        .sum-box:nth-child(2) .sb-num{color:#4caf50}
+        .sum-box:nth-child(3) .sb-num{color:#ff9800}
+        .salary-card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+        .salary-card .sc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+        .salary-card .sc-month{font-size:15px;font-weight:700;color:#333}
+        .sc-status{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700}
+        .sc-status.paid{background:#e8f5e9;color:#2e7d32}
+        .sc-status.unpaid{background:#fff3e0;color:#e65100}
+        .sc-detail{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+        .sc-item{display:flex;justify-content:space-between;font-size:12px;padding:4px 0}
+        .sc-item .label{color:#888}
+        .sc-item .val{font-weight:600;color:#333}
+        .sc-item .val.green{color:#4caf50}
+        .sc-item .val.red{color:#f44336}
+        .sc-net{display:flex;justify-content:space-between;align-items:center;background:#f0f7ff;padding:10px 12px;border-radius:10px;margin-top:8px}
+        .sc-net .net-label{font-weight:700;font-size:14px;color:#333}
+        .sc-net .net-val{font-weight:800;font-size:18px;color:#1a73e8}
+        .empty-box{text-align:center;padding:40px 20px;color:#999}
+        .empty-box i{font-size:48px;color:#ddd;display:block;margin-bottom:12px}
+    </style>
+</head>
+<body>
+<div class="topbar">
+    <a href="/teacher/dashboard"><i class="fas fa-arrow-left"></i> Back</a>
+    <span class="title">💰 Salary</span>
+    <span></span>
+</div>
+
+<div class="container">
+    <div class="summary-row">
+        <div class="sum-box">
+            <div class="sb-num">Rs {{ '{:,.0f}'.format(stats.total_earned or 0) }}</div>
+            <div class="sb-label">Total Earned</div>
+        </div>
+        <div class="sum-box">
+            <div class="sb-num">Rs {{ '{:,.0f}'.format(stats.total_paid or 0) }}</div>
+            <div class="sb-label">Total Paid</div>
+        </div>
+        <div class="sum-box">
+            <div class="sb-num">Rs {{ '{:,.0f}'.format(stats.total_pending or 0) }}</div>
+            <div class="sb-label">Pending</div>
+        </div>
+    </div>
+
+    {% if records %}
+        {% for r in records %}
+        <div class="salary-card">
+            <div class="sc-top">
+                <div class="sc-month">{{ r.month }}</div>
+                <span class="sc-status {{ 'paid' if r.paid else 'unpaid' }}">
+                    {{ '✓ Paid' if r.paid else '⏳ Pending' }}
+                </span>
+            </div>
+            <div class="sc-detail">
+                <div class="sc-item"><span class="label">Basic</span><span class="val">Rs {{ '{:,.0f}'.format(r.basic or 0) }}</span></div>
+                <div class="sc-item"><span class="label">Allowance</span><span class="val green">+{{ '{:,.0f}'.format(r.allowance or 0) }}</span></div>
+                <div class="sc-item"><span class="label">Deduction</span><span class="val red">-{{ '{:,.0f}'.format(r.deduction or 0) }}</span></div>
+                <div class="sc-item"><span class="label">Paid Date</span><span class="val">{{ r.paid_date or 'Pending' }}</span></div>
+            </div>
+            {% if r.remarks %}
+            <div style="font-size:12px;color:#888;margin-top:6px;padding-top:6px;border-top:1px solid #f0f0f0">
+                💬 {{ r.remarks }}
+            </div>
+            {% endif %}
+            <div class="sc-net">
+                <span class="net-label">💰 Net Pay</span>
+                <span class="net-val">Rs {{ '{:,.0f}'.format(r.net_salary or 0) }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-box">
+            <i class="fas fa-wallet"></i>
+            <p>No salary records found</p>
+        </div>
+    {% endif %}
+</div>
+</body>
+</html>

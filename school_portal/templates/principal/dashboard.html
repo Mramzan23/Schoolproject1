@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head><title>Principal Dashboard</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:#F1F5F9;min-height:100vh}
+.topbar{background:linear-gradient(135deg,#D97706,#B45309);padding:0 30px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:100;box-shadow:0 2px 20px rgba(0,0,0,0.2)}
+.topbar h1{color:#fff;font-size:17px;font-weight:800}
+.nav-links{display:flex;align-items:center;gap:4px}
+.nav-links a{color:rgba(255,255,255,0.75);text-decoration:none;padding:8px 14px;border-radius:8px;font-weight:500;font-size:13px;transition:0.2s}
+.nav-links a:hover,.nav-links a.active-nav{color:#fff;background:rgba(255,255,255,0.15)}
+.nav-links .logout{color:#FDE68A;margin-left:8px}
+.content{padding:28px 36px;max-width:1200px;margin:0 auto}
+.welcome{background:linear-gradient(135deg,#92400E,#D97706);border-radius:18px;padding:26px 32px;margin-bottom:24px;color:#fff;display:flex;align-items:center;gap:22px}
+.w-avatar{width:65px;height:65px;border-radius:16px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:30px;border:2px solid rgba(255,255,255,0.2)}
+.w-info h2{font-size:22px;font-weight:800;margin-bottom:4px}
+.w-info p{opacity:0.8;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:24px}
+.sc{background:#fff;border-radius:14px;padding:18px;border:1px solid #E2E8F0;text-align:center}
+.sc .snum{font-size:26px;font-weight:800;margin-bottom:4px}
+.sc .slbl{color:#64748B;font-size:11px;font-weight:600;text-transform:uppercase}
+.blue{color:#6366F1}.green{color:#10B981}.amber{color:#F59E0B}.red{color:#EF4444}.purple{color:#7C3AED}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+.panel{background:#fff;border-radius:16px;border:1px solid #E2E8F0;overflow:hidden}
+.panel-head{padding:16px 20px;background:#FFFBEB;border-bottom:1px solid #FDE68A;display:flex;justify-content:space-between;align-items:center}
+.panel-head h3{font-size:15px;font-weight:700;color:#92400E}
+.panel-head a{font-size:12px;color:#D97706;text-decoration:none;font-weight:600}
+.leave-item{padding:14px 20px;border-bottom:1px solid #F8FAFC;display:flex;align-items:center;gap:14px}
+.leave-item:last-child{border-bottom:none}
+.li-info{flex:1}
+.li-name{font-size:14px;font-weight:700;color:#1E293B}
+.li-meta{font-size:12px;color:#94A3B8;margin-top:2px}
+.li-reason{font-size:12px;color:#475569;margin-top:4px}
+.li-actions{display:flex;gap:6px;flex-shrink:0}
+.btn-approve{padding:6px 14px;background:#D1FAE5;color:#065F46;border:none;border-radius:6px;font-weight:600;font-size:12px;cursor:pointer;text-decoration:none}
+.btn-reject{padding:6px 14px;background:#FEE2E2;color:#DC2626;border:none;border-radius:6px;font-weight:600;font-size:12px;cursor:pointer;text-decoration:none}
+.att-item{padding:12px 20px;border-bottom:1px solid #F8FAFC;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.att-item:last-child{border-bottom:none}
+.att-name{font-weight:600;color:#1E293B}
+.att-time{color:#10B981;font-weight:600;font-size:12px}
+.no-data{text-align:center;padding:30px;color:#94A3B8;font-size:13px}
+</style>
+</head>
+<body>
+<div class="topbar">
+    <h1>🎓 Principal Portal</h1>
+    <div class="nav-links">
+        <a href="/principal/dashboard" class="active-nav">📊 Dashboard</a>
+        <a href="/principal/leaves">📝 Leave Requests</a>
+        <a href="/principal/attendance">📋 Attendance</a>
+        <a href="/principal/reports">📈 Reports</a>
+        <a href="/principal/logout" class="logout">Logout</a>
+    </div>
+</div>
+<div class="content">
+    <div class="welcome">
+        <div class="w-avatar">🎓</div>
+        <div class="w-info">
+            <h2>{{ principal_name }}</h2>
+            <p>📅 {{ today }} — School Administration Portal</p>
+        </div>
+    </div>
+    <div class="stats">
+        <div class="sc"><div class="snum blue">{{ total_students }}</div><div class="slbl">Total Students</div></div>
+        <div class="sc"><div class="snum purple">{{ total_teachers }}</div><div class="slbl">Teachers</div></div>
+        <div class="sc"><div class="snum green">{{ today_students }}</div><div class="slbl">Students Present</div></div>
+        <div class="sc"><div class="snum green">{{ today_teachers }}</div><div class="slbl">Teachers Present</div></div>
+        <div class="sc"><div class="snum amber">{{ pending_leaves }}</div><div class="slbl">Pending Leaves</div></div>
+    </div>
+    <div class="grid2">
+        <!-- Leave Requests -->
+        <div class="panel">
+            <div class="panel-head">
+                <h3>📝 Pending Leave Requests ({{ leave_requests|length }})</h3>
+                <a href="/principal/leaves">View All →</a>
+            </div>
+            {% for l in leave_requests[:5] %}
+            <div class="leave-item">
+                <div class="li-info">
+                    <div class="li-name">{{ l.name }}</div>
+                    <div class="li-meta">{{ l.subject }} • 📅 {{ l.leave_date }}</div>
+                    <div class="li-reason">{{ l.reason[:60] }}{% if l.reason|length > 60 %}...{% endif %}</div>
+                </div>
+                <div class="li-actions">
+                    <a href="/principal/leaves/approve/{{ l.id }}" class="btn-approve">✔ Approve</a>
+                    <a href="/principal/leaves/reject/{{ l.id }}" class="btn-reject">✘ Reject</a>
+                </div>
+            </div>
+            {% endfor %}
+            {% if not leave_requests %}
+            <div class="no-data">No pending requests ✅</div>
+            {% endif %}
+        </div>
+        <!-- Today Attendance -->
+        <div class="panel">
+            <div class="panel-head">
+                <h3>📋 Teacher Attendance Today</h3>
+                <a href="/principal/attendance">View All →</a>
+            </div>
+            {% for t in teacher_attendance[:8] %}
+            <div class="att-item">
+                <div><div class="att-name">{{ t.name }}</div><div style="font-size:11px;color:#94A3B8">{{ t.subject }}</div></div>
+                <div class="att-time">{{ t.in_time }}</div>
+            </div>
+            {% endfor %}
+            {% if not teacher_attendance %}
+            <div class="no-data">No attendance yet</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+</body></html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head><title>Exams</title>{% include 'admin/base_style.html' %}</head>
+<body>
+{% include 'admin/sidebar.html' %}
+<div class="main">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:25px">
+        <h1 style="margin:0">📝 Exams ({{ exams|length }})</h1>
+        <a href="/admin/exams/add" class="btn-main">➕ Create Exam</a>
+    </div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for cat,msg in messages %}
+            <div class="{{ 'flash-s' if cat=='success' else 'flash-e' }}">{{ msg }}</div>
+        {% endfor %}{% endif %}
+    {% endwith %}
+    <table>
+        <thead><tr><th>Exam Name</th><th>Class</th><th>Subject</th><th>Total Marks</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody>
+            {% for e in exams %}
+            <tr>
+                <td><strong>{{ e.exam_name }}</strong></td>
+                <td>{{ e.class_grade }}</td>
+                <td>{{ e.subject }}</td>
+                <td>{{ e.total_marks }}</td>
+                <td>{{ e.exam_date }}</td>
+                <td style="display:flex;gap:6px">
+                    <a href="/admin/results/{{ e.id }}" class="btn-sm btn-blue">Enter Results</a>
+                    <a href="/admin/exams/delete/{{ e.id }}" class="btn-sm btn-red" onclick="return confirm('Delete exam + results?')">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+</body></html>

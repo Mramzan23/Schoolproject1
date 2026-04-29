@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Login — National School System</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+    height:100%;overflow:hidden;
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+}
+body{display:flex;background:#fff}
+
+/* ── Left Visual ── */
+.visual{
+    flex:1;
+    position:relative;
+    background:#0F172A;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-end;
+    padding:52px;
+    overflow:hidden;
+}
+.vbg1{
+    position:absolute;inset:0;
+    background:
+        radial-gradient(ellipse 80% 60% at 20% 20%,rgba(99,102,241,0.18) 0%,transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 80%,rgba(124,58,237,0.12) 0%,transparent 55%);
+}
+.vbg2{
+    position:absolute;inset:0;
+    background-image:
+        linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px);
+    background-size:48px 48px;
+}
+.vc1{position:absolute;width:500px;height:500px;border:1px solid rgba(99,102,241,0.1);border-radius:50%;top:-120px;right:-120px}
+.vc2{position:absolute;width:320px;height:320px;border:1px solid rgba(99,102,241,0.07);border-radius:50%;top:-30px;right:-30px}
+
+/* Brand top-left */
+.v-brand{
+    position:absolute;top:40px;left:52px;
+    display:flex;align-items:center;gap:12px;z-index:2;
+}
+.v-logo{
+    width:36px;height:36px;
+    background:linear-gradient(135deg,#4F46E5,#7C3AED);
+    border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:17px;
+    box-shadow:0 4px 14px rgba(79,70,229,0.4);
+}
+.v-bname{font-size:13px;font-weight:700;color:#F1F5F9}
+.v-bsub{font-size:11px;color:rgba(255,255,255,0.25);margin-top:1px}
+
+/* Main visual content */
+.v-content{position:relative;z-index:2}
+.v-tag{
+    display:inline-flex;align-items:center;gap:7px;
+    background:rgba(99,102,241,0.12);
+    border:1px solid rgba(99,102,241,0.2);
+    border-radius:20px;padding:5px 14px;
+    font-size:11px;font-weight:600;
+    color:#818CF8;letter-spacing:0.5px;
+    text-transform:uppercase;margin-bottom:18px;
+}
+.v-dot{
+    width:6px;height:6px;border-radius:50%;
+    background:#6366F1;
+    animation:blink 2s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.v-h{
+    font-size:38px;font-weight:900;
+    color:#F8FAFC;letter-spacing:-1.5px;
+    line-height:1.1;margin-bottom:10px;
+}
+.v-h span{
+    background:linear-gradient(135deg,#818CF8,#C4B5FD);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+}
+.v-desc{
+    font-size:13px;color:rgba(255,255,255,0.3);
+    font-weight:400;line-height:1.65;
+    max-width:400px;margin-bottom:36px;
+}
+.v-stats{
+    display:flex;
+    background:rgba(255,255,255,0.03);
+    border:1px solid rgba(255,255,255,0.07);
+    border-radius:12px;overflow:hidden;
+    max-width:400px;
+}
+.vs{
+    flex:1;padding:14px 18px;
+    border-right:1px solid rgba(255,255,255,0.06);
+}
+.vs:last-child{border-right:none}
+.vs-v{font-size:17px;font-weight:800;color:#F1F5F9;margin-bottom:2px}
+.vs-l{font-size:9px;font-weight:500;color:rgba(255,255,255,0.22);text-transform:uppercase;letter-spacing:0.5px}
+.v-copy{
+    position:absolute;bottom:26px;left:52px;
+    font-size:11px;color:rgba(255,255,255,0.1);z-index:2;
+}
+
+/* ── Right Form ── */
+.form-side{
+    width:460px;
+    flex-shrink:0;
+    background:#FFFFFF;
+    display:flex;
+    align-items:center;        /* vertical center */
+    justify-content:center;    /* horizontal center */
+    padding:40px;
+    position:relative;
+    border-left:1px solid #F1F5F9;
+}
+.form-side::before{
+    content:'';position:absolute;
+    top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,#4F46E5,#7C3AED);
+}
+
+.form-wrap{width:100%;max-width:320px}
+
+.f-eyebrow{
+    font-size:11px;font-weight:700;
+    color:#94A3B8;letter-spacing:1.5px;
+    text-transform:uppercase;margin-bottom:10px;
+}
+.f-title{
+    font-size:26px;font-weight:800;
+    color:#0F172A;letter-spacing:-0.6px;
+    line-height:1.15;margin-bottom:5px;
+}
+.f-title span{color:#4F46E5}
+.f-sub{
+    font-size:13px;color:#94A3B8;
+    font-weight:400;margin-bottom:28px;
+}
+.flash{
+    background:#FEF2F2;border-left:3px solid #EF4444;
+    border-radius:9px;padding:10px 13px;
+    margin-bottom:16px;font-size:13px;
+    color:#DC2626;font-weight:500;
+}
+.fg{margin-bottom:15px}
+.fg label{
+    display:block;font-size:11px;font-weight:700;
+    color:#374151;text-transform:uppercase;
+    letter-spacing:0.7px;margin-bottom:7px;
+}
+.iw{position:relative}
+.iw .ico{
+    position:absolute;left:13px;top:50%;
+    transform:translateY(-50%);
+    font-size:14px;pointer-events:none;z-index:1;
+}
+.iw input{
+    width:100%;
+    padding:12px 42px 12px 42px;
+    border:1.5px solid #E5E7EB;
+    border-radius:11px;
+    font-size:14px;font-family:'Inter',sans-serif;
+    outline:none;background:#FAFAFA;
+    color:#111827;transition:all 0.2s;
+}
+.iw input:focus{
+    border-color:#4F46E5;background:#fff;
+    box-shadow:0 0 0 3px rgba(79,70,229,0.1);
+}
+.iw input::placeholder{color:#D1D5DB;font-weight:300}
+.pw-btn{
+    position:absolute;right:12px;top:50%;
+    transform:translateY(-50%);
+    background:none;border:none;
+    font-size:13px;color:#9CA3AF;
+    cursor:pointer;padding:2px;line-height:1;
+}
+.pw-btn:hover{color:#6B7280}
+.btn{
+    width:100%;padding:13px;
+    background:linear-gradient(135deg,#4F46E5,#6D28D9);
+    color:#fff;border:none;border-radius:11px;
+    font-size:14px;font-weight:700;
+    font-family:'Inter',sans-serif;
+    cursor:pointer;transition:all 0.22s;
+    margin-top:5px;
+}
+.btn:hover{opacity:0.9;transform:translateY(-1px);box-shadow:0 8px 24px rgba(79,70,229,0.3)}
+.btn:active{transform:translateY(0)}
+.sep{
+    display:flex;align-items:center;gap:10px;
+    margin:18px 0;
+}
+.sep::before,.sep::after{content:'';flex:1;height:1px;background:#F3F4F6}
+.sep span{font-size:10px;font-weight:600;color:#D1D5DB;text-transform:uppercase;letter-spacing:0.5px}
+.portals{display:flex;flex-direction:column;gap:6px}
+.pl{
+    display:flex;align-items:center;gap:9px;
+    padding:10px 13px;
+    background:#F9FAFB;border:1px solid #F3F4F6;
+    border-radius:10px;text-decoration:none;
+    font-size:13px;font-weight:600;color:#475569;
+    transition:all 0.2s;
+}
+.pl:hover{background:#F3F4F6;border-color:#E5E7EB;color:#1E293B;transform:translateX(3px)}
+.pl .arr{margin-left:auto;color:#D1D5DB;font-size:11px}
+</style>
+</head>
+<body>
+
+<!-- Visual Left -->
+<div class="visual">
+    <div class="vbg1"></div>
+    <div class="vbg2"></div>
+    <div class="vc1"></div>
+    <div class="vc2"></div>
+
+    <div class="v-brand">
+        <div class="v-logo">🏫</div>
+        <div>
+            <div class="v-bname">National School System</div>
+            <div class="v-bsub">AI-Powered Education Platform</div>
+        </div>
+    </div>
+
+    <div class="v-content">
+        <div class="v-tag"><div class="v-dot"></div> Administration Portal</div>
+        <div class="v-h">Manage Your<br>School <span>Smarter</span></div>
+        <div class="v-desc">
+            Complete school management with AI-powered attendance,
+            fee collection, student tracking and real-time reports.
+        </div>
+        <div class="v-stats">
+            <div class="vs">
+                <div class="vs-v">🤖 AI</div>
+                <div class="vs-l">Face Recognition</div>
+            </div>
+            <div class="vs">
+                <div class="vs-v">100+</div>
+                <div class="vs-l">Users Online</div>
+            </div>
+            <div class="vs">
+                <div class="vs-v">24/7</div>
+                <div class="vs-l">Always Live</div>
+            </div>
+        </div>
+    </div>
+    <div class="v-copy">© 2025 National School System</div>
+</div>
+
+<!-- Form Right -->
+<div class="form-side">
+    <div class="form-wrap">
+        <div class="f-eyebrow">Admin Portal</div>
+        <div class="f-title">Sign in to your<br><span>account</span></div>
+        <div class="f-sub">Enter your credentials to continue</div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}{% for c,m in messages %}
+                <div class="flash">⚠ {{ m }}</div>
+            {% endfor %}{% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            <div class="fg">
+                <label>Username</label>
+                <div class="iw">
+                    <span class="ico">👤</span>
+                    <input type="text" name="username"
+                           placeholder="Enter username"
+                           required autocomplete="off">
+                </div>
+            </div>
+            <div class="fg">
+                <label>Password</label>
+                <div class="iw">
+                    <span class="ico">🔒</span>
+                    <input type="password" name="password"
+                           id="pw-a"
+                           placeholder="Enter password" required>
+                    <button type="button" class="pw-btn"
+                        onclick="var f=document.getElementById('pw-a');
+                                 f.type=f.type==='password'?'text':'password'">
+                        👁
+                    </button>
+                </div>
+            </div>
+            <button type="submit" class="btn">Sign In →</button>
+        </form>
+
+        <div class="sep"><span>Other Portals</span></div>
+        <div class="portals">
+            <a href="/principal/login" class="pl">🎓 Principal Portal <span class="arr">→</span></a>
+            <a href="/teacher/login"   class="pl">👨‍🏫 Teacher Portal <span class="arr">→</span></a>
+            <a href="/parent/login"    class="pl">👨‍👧 Parent Portal <span class="arr">→</span></a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

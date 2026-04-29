@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Class Vouchers — {{ class_grade }}</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:#E2E8F0;padding:20px}
+.ctrl{display:flex;gap:12px;margin-bottom:24px;align-items:center;flex-wrap:wrap;background:#fff;padding:16px 20px;border-radius:14px;border:1px solid #E2E8F0}
+.ctrl select,.ctrl input{padding:10px 14px;border:2px solid #E2E8F0;border-radius:10px;font-size:14px;outline:none}
+.print-btn{padding:12px 30px;background:linear-gradient(135deg,#6366F1,#3B82F6);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer}
+@media print{
+    .ctrl{display:none!important}
+    body{padding:0;background:#fff}
+    .page-break{page-break-after:always}
+    .page-break:last-child{page-break-after:auto}
+}
+
+/* Single student voucher page — portrait A4 */
+.voucher-page{
+    width:210mm;
+    min-height:297mm;
+    background:#fff;
+    margin:0 auto 30px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:15mm;
+    position:relative;
+    overflow:hidden;
+}
+
+/* Watermark */
+.wm{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-35deg);
+    font-size:80px;color:rgba(0,0,0,0.025);font-weight:900;pointer-events:none;white-space:nowrap;z-index:0}
+
+/* Voucher itself — 3 copies stacked vertically */
+.voucher-stack{width:100%;z-index:1}
+.copy{border:2px solid #1E293B;border-radius:0;overflow:hidden;margin-bottom:0;position:relative}
+.copy+.copy{border-top:none}
+.copy:first-child{border-radius:8px 8px 0 0}
+.copy:last-child{border-radius:0 0 8px 8px;border-top:2px dashed #94A3B8}
+.copy:nth-child(2){border-top:2px dashed #94A3B8}
+
+/* Voucher Header */
+.v-head{background:linear-gradient(135deg,#0F172A,#1E293B);padding:14px 20px;display:flex;align-items:center;gap:14px}
+.v-logo{width:44px;height:44px;object-fit:contain;flex-shrink:0}
+.v-logo-ph{width:44px;height:44px;background:linear-gradient(135deg,#6366F1,#3B82F6);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.v-head-info h3{color:#F8FAFC;font-size:13px;font-weight:800;line-height:1.2}
+.v-head-info p{color:rgba(255,255,255,0.5);font-size:10px;margin-top:1px}
+.v-head-right{margin-left:auto;text-align:right}
+.v-head-right .vtype{color:#fff;font-size:10px;font-weight:800;opacity:0.7;text-transform:uppercase;letter-spacing:0.5px}
+
+/* Copy Label */
+.copy-label{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px;font-size:10px;font-weight:800;color:#fff;letter-spacing:1px;text-transform:uppercase}
+.lb-bank{background:linear-gradient(90deg,#1D4ED8,#3B82F6)}
+.lb-school{background:linear-gradient(90deg,#7C3AED,#9333EA)}
+.lb-student{background:linear-gradient(90deg,#065F46,#10B981)}
+.v-accent{height:3px;background:linear-gradient(90deg,#6366F1,#3B82F6,#10B981)}
+
+/* Body */
+.v-body{padding:14px 20px;display:grid;grid-template-columns:1fr 1fr;gap:0}
+.v-left{padding-right:14px;border-right:1px dashed #E2E8F0}
+.v-right{padding-left:14px}
+.vno{font-family:monospace;font-size:9px;color:#94A3B8;background:#F8FAFC;padding:4px 10px;border-radius:4px;margin-bottom:10px;display:inline-block}
+.vr{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #F1F5F9;font-size:10px}
+.vr:last-of-type{border-bottom:none}
+.vk{color:#64748B;font-weight:700;flex-shrink:0;margin-right:6px}
+.vv{color:#0F172A;font-weight:700;text-align:right}
+
+/* Amount */
+.amt-box{background:linear-gradient(135deg,#0F172A,#1E293B);border-radius:10px;padding:14px;text-align:center;margin:12px 0}
+.amt-label{font-size:8px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.amt-value{font-size:26px;font-weight:900;color:#fff}
+
+/* Status */
+.v-status{text-align:center;padding:7px;border-radius:8px;font-size:10px;font-weight:800;margin:8px 0;text-transform:uppercase}
+.st-paid{background:#D1FAE5;color:#065F46;border:1.5px solid #10B981}
+.st-due{background:#FEE2E2;color:#DC2626;border:1.5px solid #EF4444}
+
+/* Bank */
+.bank-box{background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:9px 12px;margin:8px 0}
+.bank-title{font-size:8px;color:#1D4ED8;font-weight:800;text-transform:uppercase;margin-bottom:5px}
+.bank-row{display:flex;justify-content:space-between;font-size:9px;margin-top:2px}
+.bk{color:#64748B}.bv{color:#1E293B;font-weight:800}
+
+/* Sigs */
+.sigs{display:flex;justify-content:space-between;padding-top:10px;margin-top:8px;border-top:1px solid #E2E8F0}
+.sig{text-align:center}
+.sig-line{width:75px;border-bottom:1.5px solid #94A3B8;height:22px;margin:0 auto 4px}
+.sig-nm{font-size:8px;color:#64748B;font-weight:600}
+.v-foot{font-size:8px;color:#CBD5E1;text-align:center;padding:7px;background:#F8FAFC;border-top:1px solid #F1F5F9}
+</style>
+</head>
+<body>
+<div class="ctrl">
+    <strong style="color:#0F172A;font-size:15px">🏫 {{ class_grade }} — Fee Vouchers</strong>
+    <form method="GET" style="display:flex;gap:8px">
+        <select name="month" onchange="this.form.submit()">
+            <option value="">All Months</option>
+            {% for m in months %}<option value="{{ m }}" {{ 'selected' if m==selected_month }}>{{ m }}</option>{% endfor %}
+        </select>
+    </form>
+    <button class="print-btn" onclick="window.print()">🖨️ Print All ({{ fees|length }} vouchers)</button>
+    <span style="color:#64748B;font-size:13px">Each student on separate page • Portrait</span>
+</div>
+
+{% for fee in fees %}
+<div class="voucher-page {{ 'page-break' if not loop.last }}">
+    <div class="wm">{{ settings.school_name[:12] if settings and settings.school_name else 'SCHOOL' }}</div>
+    <div class="voucher-stack">
+        {% for copy_label, lb_class, s1, s2 in [
+            ('🏦 Bank Copy','lb-bank','Cashier','Bank Stamp'),
+            ('🏫 School Copy','lb-school','Accountant','Principal'),
+            ('👨‍🎓 Student Copy','lb-student','Parent / Guardian','Office Stamp')
+        ] %}
+        <div class="copy">
+            <div class="v-head">
+                {% if settings and settings.logo %}
+                    <img src="/school/logo" class="v-logo">
+                {% else %}
+                    <div class="v-logo-ph">🏫</div>
+                {% endif %}
+                <div class="v-head-info">
+                    <h3>{{ settings.school_name if settings else 'National School System' }}</h3>
+                    <p>{{ settings.address[:50] if settings and settings.address else '' }}</p>
+                </div>
+                <div class="v-head-right">
+                    <div class="vtype">Fee Voucher</div>
+                </div>
+            </div>
+            <div class="v-accent"></div>
+            <div class="copy-label {{ lb_class }}">{{ copy_label }}</div>
+            <div class="v-body">
+                <div class="v-left">
+                    <div class="vno">VCH-{{ "%06d"|format(fee.id) }}</div>
+                    <div class="vr"><span class="vk">Print Date:</span><span class="vv">{{ print_date }}</span></div>
+                    <div class="vr"><span class="vk">Student:</span><span class="vv">{{ fee.name }}</span></div>
+                    <div class="vr"><span class="vk">Roll No:</span><span class="vv">{{ fee.roll_no }}</span></div>
+                    <div class="vr"><span class="vk">Class:</span><span class="vv">{{ fee.class_grade }}</span></div>
+                    <div class="vr"><span class="vk">Father:</span><span class="vv">{{ fee.father_name if fee.father_name else 'N/A' }}</span></div>
+                    <div class="vr"><span class="vk">Phone:</span><span class="vv">{{ fee.phone if fee.phone else 'N/A' }}</span></div>
+                </div>
+                <div class="v-right">
+                    <div style="height:26px"></div>
+                    <div class="vr"><span class="vk">Fee Type:</span><span class="vv">{{ fee.fee_type if fee.fee_type else 'Tuition' }}</span></div>
+                    <div class="vr"><span class="vk">Month:</span><span class="vv">{{ fee.month }}</span></div>
+                    <div class="vr"><span class="vk">Due Date:</span><span class="vv">{{ fee.due_date }}</span></div>
+                    <div class="amt-box">
+                        <div class="amt-label">Amount (PKR)</div>
+                        <div class="amt-value">{{ "{:,}".format(fee.amount) }}/-</div>
+                    </div>
+                    {% if settings and settings.bank_name %}
+                    <div class="bank-box">
+                        <div class="bank-title">🏦 Payment Details</div>
+                        <div class="bank-row"><span class="bk">Bank:</span><span class="bv">{{ settings.bank_name }}</span></div>
+                        <div class="bank-row"><span class="bk">A/C No:</span><span class="bv">{{ settings.account_no }}</span></div>
+                        <div class="bank-row"><span class="bk">Title:</span><span class="bv">{{ settings.account_title }}</span></div>
+                        <div class="bank-row"><span class="bk">Branch:</span><span class="bv">{{ settings.branch_name }}</span></div>
+                    </div>
+                    {% endif %}
+                    <div class="v-status {{ 'st-paid' if fee.paid else 'st-due' }}">
+                        {{ '✔ PAID — ' + (fee.paid_date|string) if fee.paid else '⚠ PAYMENT PENDING' }}
+                    </div>
+                </div>
+            </div>
+            <div class="sigs" style="margin:0 20px;padding-bottom:10px">
+                <div class="sig"><div class="sig-line"></div><div class="sig-nm">{{ s1 }}</div></div>
+                <div class="sig"><div class="sig-line"></div><div class="sig-nm">{{ s2 }}</div></div>
+            </div>
+            <div class="v-foot">Computer generated • {{ settings.school_name if settings else 'National School' }} • {{ print_date }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endfor %}
+
+{% if not fees %}
+<div style="text-align:center;padding:80px;color:#94A3B8;background:#fff;border-radius:16px">
+    <div style="font-size:48px;margin-bottom:12px">📄</div>
+    <div style="font-size:16px">No fee records found for {{ class_grade }}</div>
+</div>
+{% endif %}
+</body></html>

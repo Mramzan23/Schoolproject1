@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head><title>Add Salary</title>{% include 'admin/base_style.html' %}
+<style>
+.wrap{max-width:600px}
+.teacher-card{background:linear-gradient(135deg,#7C3AED,#6D28D9);border-radius:16px;padding:22px 26px;color:#fff;margin-bottom:28px;display:flex;align-items:center;gap:18px}
+.tc-avatar{width:60px;height:60px;border-radius:14px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:28px;border:2px solid rgba(255,255,255,0.2);flex-shrink:0}
+.tc-name{font-size:20px;font-weight:800;margin-bottom:4px}
+.tc-info{font-size:13px;opacity:0.75}
+.box{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:30px}
+.form-group{margin-bottom:18px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.net-display{background:linear-gradient(135deg,#F0FDF4,#DCFCE7);border:2px solid #10B981;border-radius:14px;padding:20px;text-align:center;margin:20px 0}
+.nd-label{color:#065F46;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.nd-amount{color:#10B981;font-size:36px;font-weight:900;letter-spacing:-1px}
+.btn-save{width:100%;padding:15px;background:linear-gradient(135deg,#7C3AED,#6D28D9);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;transition:0.3s}
+.btn-save:hover{box-shadow:0 8px 25px rgba(124,58,237,0.4);transform:translateY(-1px)}
+.divider{height:1px;background:#F1F5F9;margin:20px 0}
+</style>
+</head>
+<body>
+{% include 'admin/sidebar.html' %}
+<div class="main">
+    <a href="/admin/salary" style="color:#6366F1;text-decoration:none;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;margin-bottom:20px">← Back to Salary</a>
+    <h1>💵 Set Salary</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for cat,msg in messages %}
+            <div class="{{ 'flash-s' if cat=='success' else 'flash-e' }}">{{ msg }}</div>
+        {% endfor %}{% endif %}
+    {% endwith %}
+
+    <div class="wrap">
+        <!-- Teacher Info Card -->
+        <div class="teacher-card">
+            <div class="tc-avatar">👨‍🏫</div>
+            <div>
+                <div class="tc-name">{{ teacher.name }}</div>
+                <div class="tc-info">{{ teacher.employee_id }} • {{ teacher.subject }} • {{ teacher.class_grade }}</div>
+                <div class="tc-info" style="margin-top:4px">Basic Salary: Rs {{ "{:,}".format(teacher.salary) }}</div>
+            </div>
+        </div>
+
+        <div class="box">
+            <form method="POST" id="salary-form">
+                <div class="form-group">
+                    <label>Month</label>
+                    <input type="month" name="month" value="{{ today_month }}" required>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="row3">
+                    <div class="form-group">
+                        <label>Basic Salary (Rs)</label>
+                        <input type="number" name="basic" id="basic"
+                               value="{{ teacher.salary }}"
+                               oninput="calcNet()" required min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Allowance (Rs)</label>
+                        <input type="number" name="allowance" id="allowance"
+                               value="0" oninput="calcNet()" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Deduction (Rs)</label>
+                        <input type="number" name="deduction" id="deduction"
+                               value="0" oninput="calcNet()" min="0">
+                    </div>
+                </div>
+
+                <div class="net-display">
+                    <div class="nd-label">Net Salary Payable</div>
+                    <div class="nd-amount" id="net-display">
+                        Rs {{ "{:,}".format(teacher.salary) }}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Remarks (Optional)</label>
+                    <input type="text" name="remarks"
+                           placeholder="e.g. Monthly salary for March 2025">
+                </div>
+
+                <button type="submit" class="btn-save">💾 Save Salary Record</button>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+function calcNet() {
+    const basic   = parseInt(document.getElementById('basic').value)    || 0;
+    const allow   = parseInt(document.getElementById('allowance').value) || 0;
+    const deduct  = parseInt(document.getElementById('deduction').value) || 0;
+    const net     = basic + allow - deduct;
+    document.getElementById('net-display').textContent =
+        'Rs ' + (net < 0 ? 0 : net).toLocaleString();
+}
+</script>
+</body></html>

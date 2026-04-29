@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Result Card</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+        }
+
+        /* ===== TOP BAR ===== */
+        .topbar {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar .back-link {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .topbar .title {
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .btn-print {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* ===== CARD CONTAINER ===== */
+        .container {
+            padding: 16px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ===== RESULT CARD ===== */
+        .result-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 16px;
+        }
+
+        /* Card Header */
+        .card-header {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            padding: 20px 20px 16px;
+            color: white;
+            text-align: center;
+        }
+
+        .school-logo {
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            overflow: hidden;
+        }
+
+        .school-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .school-name {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 2px;
+        }
+
+        .school-address {
+            font-size: 11px;
+            opacity: 0.85;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            background: rgba(255,255,255,0.15);
+            display: inline-block;
+            padding: 4px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        /* Student Info Section */
+        .student-section {
+            padding: 16px 20px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e8e8e8;
+        }
+
+        .student-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .student-photo {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #6366f1;
+            flex-shrink: 0;
+        }
+
+        .student-photo-placeholder {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: #e8e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            border: 3px solid #6366f1;
+            flex-shrink: 0;
+        }
+
+        .student-details {
+            flex: 1;
+        }
+
+        .student-name {
+            font-size: 17px;
+            font-weight: 800;
+            color: #333;
+            margin-bottom: 6px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-item .i-label {
+            font-size: 10px;
+            color: #999;
+            text-transform: uppercase;
+        }
+
+        .info-item .i-val {
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* Exam Info */
+        .exam-section {
+            padding: 14px 20px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .exam-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .exam-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .exam-tag {
+            background: #f0f0ff;
+            color: #6366f1;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Result Section */
+        .result-section {
+            padding: 20px;
+        }
+
+        /* Big Score Circle */
+        .score-circle-wrap {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            border: 6px solid #e8e8e8;
+        }
+
+        .score-circle.excellent { border-color: #22c55e; background: #f0fdf4; }
+        .score-circle.good { border-color: #3b82f6; background: #eff6ff; }
+        .score-circle.average { border-color: #f59e0b; background: #fffbeb; }
+        .score-circle.fail { border-color: #ef4444; background: #fef2f2; }
+
+        .score-circle .sc-marks {
+            font-size: 28px;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .score-circle.excellent .sc-marks { color: #16a34a; }
+        .score-circle.good .sc-marks { color: #2563eb; }
+        .score-circle.average .sc-marks { color: #d97706; }
+        .score-circle.fail .sc-marks { color: #dc2626; }
+
+        .score-circle .sc-total {
+            font-size: 12px;
+            color: #999;
+            margin-top: 2px;
+        }
+
+        .score-circle .sc-grade {
+            font-size: 13px;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .score-circle.excellent .sc-grade { color: #16a34a; }
+        .score-circle.good .sc-grade { color: #2563eb; }
+        .score-circle.average .sc-grade { color: #d97706; }
+        .score-circle.fail .sc-grade { color: #dc2626; }
+
+        /* Result Rows */
+        .result-rows {
+            background: #f8fafc;
+            border-radius: 14px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .result-row:last-child { border-bottom: none; }
+
+        .result-row .rr-label {
+            font-size: 13px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-row .rr-label i {
+            width: 20px;
+            text-align: center;
+            color: #6366f1;
+        }
+
+        .result-row .rr-val {
+            font-size: 14px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        /* Progress Bar */
+        .progress-section {
+            margin-bottom: 16px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            background: #f0f0f0;
+            border-radius: 10px;
+            height: 12px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s ease;
+        }
+
+        .fill-excellent { background: linear-gradient(90deg, #4ade80, #16a34a); }
+        .fill-good { background: linear-gradient(90deg, #60a5fa, #2563eb); }
+        .fill-average { background: linear-gradient(90deg, #fbbf24, #d97706); }
+        .fill-fail { background: linear-gradient(90deg, #f87171, #dc2626); }
+
+        /* Grade Badge */
+        .grade-badge-wrap {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .grade-badge {
+            display: inline-block;
+            padding: 8px 28px;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .grade-badge.excellent { background: #dcfce7; color: #16a34a; }
+        .grade-badge.good { background: #dbeafe; color: #2563eb; }
+        .grade-badge.average { background: #fef3c7; color: #d97706; }
+        .grade-badge.fail { background: #fee2e2; color: #dc2626; }
+
+        /* Remarks */
+        .remarks-box {
+            background: #f0f7ff;
+            border-radius: 12px;
+            padding: 14px;
+            border-left: 4px solid #6366f1;
+            margin-bottom: 16px;
+        }
+
+        .remarks-box .rb-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #6366f1;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .remarks-box .rb-text {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        /* Footer */
+        .card-footer {
+            background: #f8fafc;
+            padding: 14px 20px;
+            border-top: 1px solid #e8e8e8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-footer .cf-left {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .card-footer .cf-stamp {
+            background: #dcfce7;
+            color: #16a34a;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            border: 2px solid #16a34a;
+        }
+
+        .card-footer .cf-stamp.fail {
+            background: #fee2e2;
+            color: #dc2626;
+            border-color: #dc2626;
+        }
+
+        /* Action Buttons */
+        .action-btns {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-primary-full {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .btn-secondary-full {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 12px;
+            background: white;
+            color: #6366f1;
+            border: 2px solid #6366f1;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        /* ===== PRINT STYLES ===== */
+        @media print {
+            body { background: white; }
+            .topbar { display: none !important; }
+            .action-btns { display: none !important; }
+            .container { padding: 0; max-width: 100%; }
+            .result-card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+                border-radius: 0;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .school-name { font-size: 15px; }
+            .student-name { font-size: 15px; }
+            .score-circle { width: 100px; height: 100px; }
+            .score-circle .sc-marks { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar" id="topbarEl">
+    <a href="javascript:history.back()" class="back-link">
+        <i class="fas fa-arrow-left"></i> Back
+    </a>
+    <span class="title">Result Card</span>
+    <button class="btn-print" onclick="printCard()">
+        <i class="fas fa-print"></i> Print
+    </button>
+</div>
+
+<div class="container">
+
+    {% if student and exam and result %}
+
+    {% set pct = ((result.marks / exam.total_marks) * 100)|int %}
+    {% set grade_class = 'excellent' if pct >= 80 else ('good' if pct >= 60 else ('average' if pct >= 40 else 'fail')) %}
+    {% set grade_label = result.grade if result.grade else ('A+' if pct>=90 else ('A' if pct>=80 else ('B' if pct>=60 else ('C' if pct>=40 else 'F')))) %}
+    {% set grade_desc = 'Outstanding' if pct>=90 else ('Excellent' if pct>=80 else ('Good' if pct>=60 else ('Satisfactory' if pct>=40 else 'Fail'))) %}
+
+    <div class="result-card">
+
+        <!-- HEADER -->
+        <div class="card-header">
+            <div class="school-logo">
+                <img src="/school/logo"
+                     onerror="this.style.display='none'; this.parentElement.innerHTML='🏫';">
+            </div>
+            <div class="school-name">
+                {{ settings.school_name if settings and settings.school_name else 'School System' }}
+            </div>
+            <div class="school-address">
+                {{ settings.address if settings and settings.address else '' }}
+            </div>
+            <div class="card-title">RESULT CARD</div>
+        </div>
+
+        <!-- STUDENT INFO -->
+        <div class="student-section">
+            <div class="student-row">
+                <div>
+                    <img src="/student/photo/{{ student.roll_no }}"
+                         class="student-photo"
+                         onerror="this.style.display='none';
+                                  document.getElementById('photoFallback').style.display='flex';">
+                    <div class="student-photo-placeholder"
+                         id="photoFallback" style="display:none;">👦</div>
+                </div>
+                <div class="student-details">
+                    <div class="student-name">{{ student.name }}</div>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="i-label">Roll No</span>
+                            <span class="i-val">{{ student.roll_no }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="i-label">Class</span>
+                            <span class="i-val">{{ student.class_grade }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="i-label">Date</span>
+                            <span class="i-val">{{ print_date }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="i-label">Status</span>
+                            <span class="i-val"
+                                  style="color:{{ '#16a34a' if pct >= 40 else '#dc2626' }};">
+                                {{ 'Pass ✓' if pct >= 40 else 'Fail ✗' }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- EXAM INFO -->
+        <div class="exam-section">
+            <div class="exam-title">{{ exam.exam_name }}</div>
+            <div class="exam-meta">
+                <span class="exam-tag">
+                    <i class="fas fa-book"></i> {{ exam.subject }}
+                </span>
+                <span class="exam-tag">
+                    <i class="far fa-calendar"></i> {{ exam.exam_date }}
+                </span>
+                <span class="exam-tag">
+                    <i class="fas fa-graduation-cap"></i> Class {{ exam.class_grade }}
+                </span>
+            </div>
+        </div>
+
+        <!-- RESULT -->
+        <div class="result-section">
+
+            <!-- Score Circle -->
+            <div class="score-circle-wrap">
+                <div class="score-circle {{ grade_class }}">
+                    <div class="sc-marks">{{ result.marks }}</div>
+                    <div class="sc-total">out of {{ exam.total_marks }}</div>
+                    <div class="sc-grade">{{ grade_label }}</div>
+                </div>
+            </div>
+
+            <!-- Result Rows -->
+            <div class="result-rows">
+                <div class="result-row">
+                    <span class="rr-label">
+                        <i class="fas fa-star"></i> Marks Obtained
+                    </span>
+                    <span class="rr-val">{{ result.marks }}</span>
+                </div>
+                <div class="result-row">
+                    <span class="rr-label">
+                        <i class="fas fa-list-ol"></i> Total Marks
+                    </span>
+                    <span class="rr-val">{{ exam.total_marks }}</span>
+                </div>
+                <div class="result-row">
+                    <span class="rr-label">
+                        <i class="fas fa-percentage"></i> Percentage
+                    </span>
+                    <span class="rr-val" style="color:#6366f1;">{{ pct }}%</span>
+                </div>
+                <div class="result-row">
+                    <span class="rr-label">
+                        <i class="fas fa-award"></i> Grade
+                    </span>
+                    <span class="rr-val">{{ grade_label }}</span>
+                </div>
+                <div class="result-row">
+                    <span class="rr-label">
+                        <i class="fas fa-medal"></i> Performance
+                    </span>
+                    <span class="rr-val">{{ grade_desc }}</span>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="progress-section">
+                <div class="progress-label">
+                    <span>Performance</span>
+                    <span style="color:#6366f1;">{{ pct }}%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill fill-{{ grade_class }}"
+                         style="width: {{ pct }}%;"></div>
+                </div>
+            </div>
+
+            <!-- Grade Badge -->
+            <div class="grade-badge-wrap">
+                <span class="grade-badge {{ grade_class }}">
+                    {% if pct >= 90 %}
+                        🌟 Outstanding Performance
+                    {% elif pct >= 80 %}
+                        ⭐ Excellent Performance
+                    {% elif pct >= 60 %}
+                        👍 Good Performance
+                    {% elif pct >= 40 %}
+                        ✅ Satisfactory Performance
+                    {% else %}
+                        ❌ Needs Improvement
+                    {% endif %}
+                </span>
+            </div>
+
+            <!-- Remarks -->
+            {% if result.remarks %}
+            <div class="remarks-box">
+                <div class="rb-label">
+                    <i class="fas fa-comment"></i> Remarks
+                </div>
+                <div class="rb-text">{{ result.remarks }}</div>
+            </div>
+            {% endif %}
+
+        </div>
+
+        <!-- FOOTER -->
+        <div class="card-footer">
+            <div class="cf-left">
+                <div><i class="far fa-clock"></i> {{ print_date }}</div>
+                <div style="margin-top:2px; color:#bbb;">Official Result Card</div>
+            </div>
+            <div class="cf-stamp {{ 'fail' if pct < 40 else '' }}">
+                {{ '✓ PASSED' if pct >= 40 else '✗ FAILED' }}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="action-btns">
+        <button class="btn-primary-full" onclick="printCard()">
+            <i class="fas fa-print"></i> Print Result Card
+        </button>
+        <a href="javascript:history.back()" class="btn-secondary-full">
+            <i class="fas fa-arrow-left"></i> Go Back
+        </a>
+    </div>
+
+    {% else %}
+
+    <!-- Not Found -->
+    <div style="background:white; border-radius:16px; padding:40px 20px;
+                text-align:center; box-shadow:0 2px 10px rgba(0,0,0,0.06);">
+        <div style="font-size:60px; margin-bottom:12px;">📋</div>
+        <div style="font-size:17px; font-weight:700; color:#333; margin-bottom:6px;">
+            Result Not Found
+        </div>
+        <div style="font-size:13px; color:#999; margin-bottom:20px;">
+            This result card is not available
+        </div>
+        <a href="javascript:history.back()"
+           style="display:inline-flex; align-items:center; gap:6px;
+                  padding:10px 24px; background:#6366f1; color:white;
+                  border-radius:12px; font-size:14px; font-weight:600;
+                  text-decoration:none;">
+            <i class="fas fa-arrow-left"></i> Go Back
+        </a>
+    </div>
+
+    {% endif %}
+
+</div>
+
+<script>
+    function printCard() {
+        // Hide topbar during print
+        document.getElementById('topbarEl').style.display = 'none';
+        window.print();
+        document.getElementById('topbarEl').style.display = 'flex';
+    }
+
+    // Animate progress bar on load
+    window.addEventListener('load', function() {
+        setTimeout(function() {
+            const fill = document.querySelector('.progress-fill');
+            if (fill) {
+                const width = fill.style.width;
+                fill.style.width = '0%';
+                setTimeout(() => { fill.style.width = width; }, 100);
+            }
+        }, 300);
+    });
+</script>
+
+</body>
+</html>

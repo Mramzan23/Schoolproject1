@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head><title>Teacher Attendance</title>{% include 'admin/base_style.html' %}
+<style>
+.summary{display:flex;gap:16px;margin-bottom:20px}
+.sc{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:18px 24px}
+.sc .num{font-size:24px;font-weight:700}.sc .lbl{color:#64748B;font-size:13px}
+.green{color:#10B981}.red{color:#EF4444}
+.t-in{color:#10B981;font-weight:600}.t-out{color:#EF4444;font-weight:600}
+.ab-badge{background:#FEF2F2;color:#DC2626;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:600}
+h2{color:#0F172A;font-size:20px;margin:20px 0 14px}
+</style></head>
+<body>
+{% include 'admin/sidebar.html' %}
+<div class="main">
+    <h1>📋 Teacher Attendance</h1>
+    <div class="summary">
+        <div class="sc"><div class="num green">{{ records|length }}</div><div class="lbl">Present</div></div>
+        <div class="sc"><div class="num red">{{ absent|length }}</div><div class="lbl">Absent</div></div>
+    </div>
+    <div style="display:flex;gap:12px;margin-bottom:20px">
+        <form method="GET" style="display:flex;gap:8px">
+            <input type="date" name="date" value="{{ selected_date }}"
+                style="padding:10px;border:2px solid #E2E8F0;border-radius:10px;outline:none">
+            <button type="submit" class="btn-main">Filter</button>
+        </form>
+        <a href="/admin/teacher-attendance/report" class="btn-main btn-purple-main">📈 Monthly Report</a>
+    </div>
+    <h2>✅ Present ({{ records|length }})</h2>
+    <table>
+        <thead><tr><th>Emp ID</th><th>Name</th><th>Subject</th><th>Time In</th><th>Time Out</th><th>Duration</th></tr></thead>
+        <tbody>
+            {% for r in records %}
+            <tr>
+                <td>{{ r.employee_id }}</td>
+                <td><strong>{{ r.name }}</strong></td>
+                <td>{{ r.subject }}</td>
+                <td class="t-in">{{ r.in_time if r.in_time else "--" }}</td>
+                <td class="t-out">{{ r.out_time if r.out_time else "--" }}</td>
+                <td>{{ r.duration if r.duration else "--" }}</td>
+            </tr>
+            {% endfor %}
+            {% if not records %}<tr><td colspan="6" style="text-align:center;color:#94A3B8;padding:30px">No records</td></tr>{% endif %}
+        </tbody>
+    </table>
+    <h2>❌ Absent ({{ absent|length }})</h2>
+    <table>
+        <thead><tr><th>Emp ID</th><th>Name</th><th>Subject</th><th>Status</th></tr></thead>
+        <tbody>
+            {% for a in absent %}
+            <tr>
+                <td>{{ a.employee_id }}</td>
+                <td><strong>{{ a.name }}</strong></td>
+                <td>{{ a.subject }}</td>
+                <td><span class="ab-badge">ABSENT</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+</body></html>

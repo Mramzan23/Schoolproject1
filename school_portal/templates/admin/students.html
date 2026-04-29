@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head><title>Students</title>{% include 'admin/base_style.html' %}</head>
+<body>
+{% include 'admin/sidebar.html' %}
+<div class="main">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:25px">
+        <h1 style="margin:0">Students & Staff <span style="color:#94A3B8;font-weight:400;font-size:18px">({{ students|length }})</span></h1>
+        <a href="/admin/register" class="btn-main">➕ Register New</a>
+    </div>
+    <form class="filters" method="GET">
+        <input type="text" name="search" placeholder="🔍 Search name or roll..." value="{{ search }}" style="max-width:300px">
+        <select name="class" style="max-width:200px">
+            <option value="">All Classes</option>
+            {% for c in classes %}<option value="{{ c }}" {{ 'selected' if c==class_filter }}>{{ c }}</option>{% endfor %}
+        </select>
+        <button type="submit" class="btn-main">Filter</button>
+    </form>
+    <table>
+        <thead><tr><th>Photo</th><th>Roll No</th><th>Name</th><th>Class</th><th>Role</th><th>Actions</th></tr></thead>
+        <tbody>
+            {% for s in students %}
+            <tr>
+                <td><img src="/student/photo/{{ s.roll_no }}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #E2E8F0" onerror="this.style.display='none'"></td>
+                <td><strong>{{ s.roll_no }}</strong></td>
+                <td>{{ s.name }}</td>
+                <td>{{ s.class_grade }}</td>
+                <td><span class="badge {{ 'badge-s' if s.role=='Student' else 'badge-t' }}">{{ s.role }}</span></td>
+                <td style="display:flex;gap:6px">
+                    <a href="/admin/student/{{ s.roll_no }}" class="btn-sm btn-blue">View</a>
+                    <a href="/admin/student/edit/{{ s.roll_no }}" class="btn-sm btn-purple">Edit</a>
+                    <a href="/admin/student/delete/{{ s.roll_no }}" class="btn-sm btn-red" onclick="return confirm('Delete {{ s.name }}?')">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+</body></html>

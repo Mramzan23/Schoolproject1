@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head><title>Result Report</title>{% include 'admin/base_style.html' %}
+<style>
+    .grade{font-weight:700;font-size:14px}
+    .grade-a{color:#10B981}.grade-b{color:#3B82F6}.grade-c{color:#F59E0B}.grade-d{color:#F97316}.grade-f{color:#EF4444}
+    .pct-bar{height:8px;background:#E2E8F0;border-radius:4px;overflow:hidden;width:80px;display:inline-block;vertical-align:middle;margin-right:8px}
+    .pct-fill{height:100%;border-radius:4px}
+</style></head>
+<body>
+{% include 'admin/sidebar.html' %}
+<div class="main">
+    <h1>📊 Result Report</h1>
+    <form class="filters" method="GET">
+        <select name="exam" onchange="this.form.submit()" style="max-width:250px">
+            <option value="">Select Exam</option>
+            {% for e in exams %}<option value="{{ e.id }}" {{ 'selected' if e.id|string==exam_filter }}>{{ e.exam_name }} — {{ e.subject }} ({{ e.class_grade }})</option>{% endfor %}
+        </select>
+        <select name="class" onchange="this.form.submit()" style="max-width:200px">
+            <option value="">All Classes</option>
+            {% for c in classes %}<option value="{{ c }}" {{ 'selected' if c==class_filter }}>{{ c }}</option>{% endfor %}
+        </select>
+    </form>
+    {% if report %}
+    <table>
+        <thead><tr><th>Rank</th><th>Roll No</th><th>Name</th><th>Class</th><th>Marks</th><th>Percentage</th><th>Grade</th></tr></thead>
+        <tbody>
+            {% for r in report %}
+            {% set pct = ((r.marks / r.total_marks) * 100)|int if r.total_marks else 0 %}
+            <tr>
+                <td><strong>{{ loop.index }}</strong></td>
+                <td>{{ r.roll_no }}</td>
+                <td><strong>{{ r.name }}</strong></td>
+                <td>{{ r.class_grade }}</td>
+                <td><strong>{{ r.marks }}</strong> / {{ r.total_marks }}</td>
+                <td>
+                    <div class="pct-bar"><div class="pct-fill" style="width:{{ pct }}%;background:{{ '#10B981' if pct>=80 else '#3B82F6' if pct>=60 else '#F59E0B' if pct>=50 else '#EF4444' }}"></div></div>
+                    {{ pct }}%
+                </td>
+                <td><span class="grade {{ 'grade-a' if r.grade in ['A+','A'] else 'grade-b' if r.grade=='B' else 'grade-c' if r.grade=='C' else 'grade-d' if r.grade=='D' else 'grade-f' }}">{{ r.grade }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="text-align:center;padding:60px;color:#94A3B8;font-size:16px">Select an exam to view results</div>
+    {% endif %}
+</div>
+</body></html>

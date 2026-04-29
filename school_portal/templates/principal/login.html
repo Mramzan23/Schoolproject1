@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Principal Login — National School System</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+    height:100%;overflow:hidden;
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+}
+body{display:flex;background:#fff}
+
+/* ── Left Form ── */
+.form-side{
+    width:460px;
+    flex-shrink:0;
+    background:#FFFFFF;
+    display:flex;
+    align-items:center;        /* vertical center */
+    justify-content:center;    /* horizontal center */
+    padding:40px;
+    position:relative;
+    border-right:1px solid #F1F5F9;
+}
+.form-side::before{
+    content:'';position:absolute;
+    top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,#D97706,#F59E0B);
+}
+.form-wrap{width:100%;max-width:320px}
+.f-eyebrow{
+    font-size:11px;font-weight:700;
+    color:#94A3B8;letter-spacing:1.5px;
+    text-transform:uppercase;margin-bottom:10px;
+}
+.f-title{
+    font-size:26px;font-weight:800;
+    color:#0F172A;letter-spacing:-0.6px;
+    line-height:1.15;margin-bottom:5px;
+}
+.f-title span{color:#D97706}
+.f-sub{font-size:13px;color:#94A3B8;font-weight:400;margin-bottom:28px}
+.flash{
+    background:#FEF2F2;border-left:3px solid #EF4444;
+    border-radius:9px;padding:10px 13px;
+    margin-bottom:16px;font-size:13px;
+    color:#DC2626;font-weight:500;
+}
+.fg{margin-bottom:15px}
+.fg label{
+    display:block;font-size:11px;font-weight:700;
+    color:#374151;text-transform:uppercase;
+    letter-spacing:0.7px;margin-bottom:7px;
+}
+.iw{position:relative}
+.iw .ico{
+    position:absolute;left:13px;top:50%;
+    transform:translateY(-50%);
+    font-size:14px;pointer-events:none;z-index:1;
+}
+.iw input{
+    width:100%;
+    padding:12px 42px 12px 42px;
+    border:1.5px solid #E5E7EB;
+    border-radius:11px;
+    font-size:14px;font-family:'Inter',sans-serif;
+    outline:none;background:#FAFAFA;
+    color:#111827;transition:all 0.2s;
+}
+.iw input:focus{
+    border-color:#D97706;background:#fff;
+    box-shadow:0 0 0 3px rgba(217,119,6,0.1);
+}
+.iw input::placeholder{color:#D1D5DB;font-weight:300}
+.pw-btn{
+    position:absolute;right:12px;top:50%;
+    transform:translateY(-50%);
+    background:none;border:none;
+    font-size:13px;color:#9CA3AF;
+    cursor:pointer;padding:2px;line-height:1;
+}
+.pw-btn:hover{color:#6B7280}
+.btn{
+    width:100%;padding:13px;
+    background:linear-gradient(135deg,#D97706,#B45309);
+    color:#fff;border:none;border-radius:11px;
+    font-size:14px;font-weight:700;
+    font-family:'Inter',sans-serif;
+    cursor:pointer;transition:all 0.22s;margin-top:5px;
+}
+.btn:hover{opacity:0.9;transform:translateY(-1px);box-shadow:0 8px 24px rgba(180,83,9,0.3)}
+.btn:active{transform:translateY(0)}
+.sep{
+    display:flex;align-items:center;gap:10px;
+    margin:18px 0;
+}
+.sep::before,.sep::after{content:'';flex:1;height:1px;background:#F3F4F6}
+.sep span{font-size:10px;font-weight:600;color:#D1D5DB;text-transform:uppercase;letter-spacing:0.5px}
+.portals{display:flex;flex-direction:column;gap:6px}
+.pl{
+    display:flex;align-items:center;gap:9px;
+    padding:10px 13px;
+    background:#F9FAFB;border:1px solid #F3F4F6;
+    border-radius:10px;text-decoration:none;
+    font-size:13px;font-weight:600;color:#475569;
+    transition:all 0.2s;
+}
+.pl:hover{background:#F3F4F6;border-color:#E5E7EB;color:#1E293B;transform:translateX(3px)}
+.pl .arr{margin-left:auto;color:#D1D5DB;font-size:11px}
+
+/* ── Right Visual ── */
+.visual{
+    flex:1;
+    position:relative;
+    background:#0C1220;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding:64px;
+    overflow:hidden;
+}
+.vbg1{
+    position:absolute;inset:0;
+    background:
+        radial-gradient(ellipse 70% 60% at 80% 20%,rgba(217,119,6,0.16) 0%,transparent 60%),
+        radial-gradient(ellipse 60% 50% at 20% 80%,rgba(180,83,9,0.1) 0%,transparent 55%);
+}
+.vbg2{
+    position:absolute;inset:0;
+    background-image:
+        linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px);
+    background-size:48px 48px;
+}
+.vr1{position:absolute;width:560px;height:560px;border:1px solid rgba(217,119,6,0.1);border-radius:50%;top:-160px;right:-160px}
+.vr2{position:absolute;width:360px;height:360px;border:1px solid rgba(217,119,6,0.07);border-radius:50%;top:-60px;right:-60px}
+
+.v-icon{
+    position:relative;z-index:1;
+    width:72px;height:72px;
+    background:linear-gradient(135deg,#D97706,#B45309);
+    border-radius:20px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:34px;margin-bottom:28px;
+    box-shadow:0 12px 40px rgba(180,83,9,0.4);
+}
+.v-tag{
+    position:relative;z-index:1;
+    display:inline-flex;align-items:center;gap:7px;
+    background:rgba(217,119,6,0.1);
+    border:1px solid rgba(217,119,6,0.2);
+    border-radius:20px;padding:5px 14px;
+    font-size:11px;font-weight:600;
+    color:#FCD34D;letter-spacing:0.5px;
+    text-transform:uppercase;margin-bottom:16px;
+}
+.v-dot{
+    width:5px;height:5px;border-radius:50%;
+    background:#F59E0B;
+    animation:blink 2s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.v-h{
+    position:relative;z-index:1;
+    font-size:40px;font-weight:900;
+    color:#F8FAFC;letter-spacing:-1.5px;
+    line-height:1.1;margin-bottom:12px;
+}
+.v-h span{
+    background:linear-gradient(135deg,#FCD34D,#F59E0B);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+}
+.v-desc{
+    position:relative;z-index:1;
+    font-size:14px;color:rgba(255,255,255,0.28);
+    font-weight:400;line-height:1.7;
+    max-width:380px;margin-bottom:36px;
+}
+.v-cards{
+    position:relative;z-index:1;
+    display:flex;flex-direction:column;gap:10px;
+    max-width:400px;
+}
+.vc{
+    display:flex;align-items:center;gap:14px;
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,255,255,0.07);
+    border-radius:12px;padding:13px 15px;
+    transition:background 0.2s;
+}
+.vc:hover{background:rgba(255,255,255,0.06)}
+.vc-ic{
+    width:34px;height:34px;
+    background:rgba(217,119,6,0.1);
+    border-radius:8px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:16px;flex-shrink:0;
+}
+.vc-t{font-size:13px;font-weight:600;color:#E2E8F0}
+.vc-s{font-size:11px;color:rgba(255,255,255,0.22);margin-top:1px}
+.v-copy{
+    position:absolute;bottom:26px;left:64px;
+    font-size:11px;color:rgba(255,255,255,0.1);z-index:1;
+}
+</style>
+</head>
+<body>
+
+<!-- Form Left -->
+<div class="form-side">
+    <div class="form-wrap">
+        <div class="f-eyebrow">Principal Portal</div>
+        <div class="f-title">Welcome back,<br><span>Principal</span></div>
+        <div class="f-sub">Sign in to manage your school</div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}{% for c,m in messages %}
+                <div class="flash">⚠ {{ m }}</div>
+            {% endfor %}{% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            <div class="fg">
+                <label>Username</label>
+                <div class="iw">
+                    <span class="ico">👤</span>
+                    <input type="text" name="username"
+                           placeholder="Enter username"
+                           required autocomplete="off">
+                </div>
+            </div>
+            <div class="fg">
+                <label>Password</label>
+                <div class="iw">
+                    <span class="ico">🔒</span>
+                    <input type="password" name="password"
+                           id="pw-p"
+                           placeholder="Enter password" required>
+                    <button type="button" class="pw-btn"
+                        onclick="var f=document.getElementById('pw-p');
+                                 f.type=f.type==='password'?'text':'password'">
+                        👁
+                    </button>
+                </div>
+            </div>
+            <button type="submit" class="btn">Sign In →</button>
+        </form>
+
+        <div class="sep"><span>Other Portals</span></div>
+        <div class="portals">
+            <a href="/admin/login"   class="pl">👨‍💼 Admin Portal <span class="arr">→</span></a>
+            <a href="/teacher/login" class="pl">👨‍🏫 Teacher Portal <span class="arr">→</span></a>
+            <a href="/parent/login"  class="pl">👨‍👧 Parent Portal <span class="arr">→</span></a>
+        </div>
+    </div>
+</div>
+
+<!-- Visual Right -->
+<div class="visual">
+    <div class="vbg1"></div>
+    <div class="vbg2"></div>
+    <div class="vr1"></div>
+    <div class="vr2"></div>
+
+    <div class="v-icon">🎓</div>
+    <div class="v-tag"><div class="v-dot"></div> School Leadership</div>
+    <div class="v-h">Lead Your<br>School <span>Forward</span></div>
+    <div class="v-desc">
+        Monitor every aspect of your school —
+        leaves, attendance and financial performance.
+    </div>
+    <div class="v-cards">
+        <div class="vc">
+            <div class="vc-ic">📝</div>
+            <div><div class="vc-t">Leave Management</div><div class="vc-s">Approve teacher leave requests</div></div>
+        </div>
+        <div class="vc">
+            <div class="vc-ic">📋</div>
+            <div><div class="vc-t">Daily Attendance</div><div class="vc-s">Students & teachers overview</div></div>
+        </div>
+        <div class="vc">
+            <div class="vc-ic">📈</div>
+            <div><div class="vc-t">School Reports</div><div class="vc-s">Finance & performance data</div></div>
+        </div>
+    </div>
+    <div class="v-copy">© 2025 National School System</div>
+</div>
+
+</body>
+</html>

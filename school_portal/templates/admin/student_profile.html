@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head><title>Student Profile</title>{% include 'admin/base_style.html' %}
+<style>
+    .profile-header{background:#fff;border-radius:16px;border:1px solid #E2E8F0;padding:30px;margin-bottom:25px;display:flex;align-items:center;gap:25px}
+    .p-photo{width:100px;height:100px;border-radius:16px;object-fit:cover;border:3px solid #E2E8F0}
+    .p-info h1{font-size:26px;margin-bottom:6px;color:#0F172A}
+    .p-meta{display:flex;gap:10px;flex-wrap:wrap}
+    .p-meta span{background:#F1F5F9;padding:5px 12px;border-radius:8px;font-size:13px;color:#475569}
+    .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:25px}
+    .mini{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:20px;text-align:center}
+    .mini .num{font-size:28px;font-weight:700}
+    .mini .lbl{color:#64748B;font-size:12px;margin-top:4px}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+    .panel{background:#fff;border-radius:16px;border:1px solid #E2E8F0;padding:24px}
+    .panel h3{color:#0F172A;margin-bottom:14px;font-size:16px;padding-bottom:10px;border-bottom:1px solid #F1F5F9}
+    .paid{color:#10B981;font-weight:600}.due{color:#EF4444;font-weight:600}
+    .t-in{color:#10B981;font-weight:600}.t-out{color:#EF4444;font-weight:600}
+    .actions{margin-left:auto;display:flex;gap:12px}
+</style></head>
+<body>
+{% include 'admin/sidebar.html' %}
+<div class="main">
+    <a href="/admin/students" style="color:#3B82F6;text-decoration:none;font-size:14px;display:inline-block;margin-bottom:20px">← Back to Students</a>
+    <div class="profile-header">
+        <img src="/student/photo/{{ student.roll_no }}" class="p-photo" onerror="this.src=''" alt="{{ student.name[0] }}">
+        <div class="p-info">
+            <h1>{{ student.name }}</h1>
+            <div class="p-meta">
+                <span>📋 {{ student.roll_no }}</span>
+                <span>🎓 {{ student.class_grade }}</span>
+                <span>{{ student.role }}</span>
+            </div>
+        </div>
+        <div class="actions">
+            <a href="/admin/student/edit/{{ student.roll_no }}" class="btn-sm btn-blue" style="padding:10px 20px;font-size:14px">✏️ Edit</a>
+            <a href="/admin/student/delete/{{ student.roll_no }}" class="btn-sm btn-red" style="padding:10px 20px;font-size:14px" onclick="return confirm('Delete {{ student.name }}? All data will be lost!')">🗑️ Delete</a>
+        </div>
+    </div>
+    <div class="stats-row">
+        <div class="mini"><div class="num" style="color:#10B981">Rs {{ "{:,}".format(fee_summary.paid if fee_summary.paid else 0) }}</div><div class="lbl">Total Paid</div></div>
+        <div class="mini"><div class="num" style="color:#EF4444">Rs {{ "{:,}".format(fee_summary.due if fee_summary.due else 0) }}</div><div class="lbl">Total Due</div></div>
+        <div class="mini"><div class="num" style="color:#3B82F6">{{ month_attendance }} Days</div><div class="lbl">This Month</div></div>
+    </div>
+    <div class="grid2">
+        <div class="panel"><h3>💰 Fee Records</h3>
+            <table style="border:none">
+                <thead><tr><th style="background:none">Month</th><th style="background:none">Type</th><th style="background:none">Amount</th><th style="background:none">Status</th><th style="background:none">Voucher</th></tr></thead>
+                <tbody>{% for f in fees %}
+                <tr>
+                    <td>{{ f.month }}</td>
+                    <td>{{ f.fee_type if f.fee_type else "Tuition" }}</td>
+                    <td>Rs {{ "{:,}".format(f.amount) }}</td>
+                    <td class="{{ 'paid' if f.paid else 'due' }}">{{ "✔ PAID" if f.paid else "✘ DUE" }}</td>
+                    <td><a href="/admin/voucher/{{ f.id }}" class="btn-sm btn-purple">Print</a></td>
+                </tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="panel"><h3>📋 Recent Attendance</h3>
+            <table style="border:none">
+                <thead><tr><th style="background:none">Date</th><th style="background:none">In</th><th style="background:none">Out</th><th style="background:none">Hours</th></tr></thead>
+                <tbody>{% for a in attendance %}
+                <tr>
+                    <td>{{ a.date }}</td>
+                    <td class="t-in">{{ a.in_time if a.in_time else "--" }}</td>
+                    <td class="t-out">{{ a.out_time if a.out_time else "--" }}</td>
+                    <td>{{ a.duration if a.duration else "--" }}</td>
+                </tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body></html>

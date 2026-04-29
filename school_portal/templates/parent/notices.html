@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head><title>Notices</title>
+<style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Segoe UI',sans-serif;background:#F1F5F9}
+    .navbar{background:#fff;border-bottom:1px solid #E2E8F0;padding:16px 40px;display:flex;justify-content:space-between;align-items:center}
+    .navbar h1{color:#0F172A;font-size:20px}.navbar h1 span{color:#10B981}
+    .nav-links a{color:#475569;text-decoration:none;margin-left:25px;font-weight:500;font-size:14px}
+    .nav-links a:hover{color:#10B981}.nav-links .logout{color:#EF4444}
+    .content{padding:30px 40px;max-width:900px;margin:0 auto}
+    h2{color:#0F172A;font-size:24px;margin-bottom:20px}
+    .notice{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:24px;margin-bottom:14px;border-left:4px solid #3B82F6}
+    .notice h3{color:#0F172A;font-size:17px;margin-bottom:8px}
+    .notice p{color:#475569;font-size:14px;line-height:1.6}
+    .notice .meta{color:#94A3B8;font-size:12px;margin-top:10px}
+</style></head>
+<body>
+    <div class="navbar">
+        <h1>🏫 <span>Parent</span> Portal</h1>
+        <div class="nav-links">
+            <a href="/parent/dashboard">Dashboard</a>
+            <a href="/parent/attendance">Attendance</a>
+            <a href="/parent/results">Results</a>
+            <a href="/parent/notices">Notices</a>
+            <a href="/parent/complaint">Complaint</a>
+            <a href="/parent/logout" class="logout">Logout</a>
+        </div>
+    </div>
+    <div class="content">
+        <h2>📢 School Notices</h2>
+        {% for n in notices %}
+        <div class="notice">
+            <h3>{{ n.title }}</h3>
+            <p>{{ n.message }}</p>
+            <div class="meta">📅 {{ n.created_at }}</div>
+        </div>
+        {% endfor %}
+        {% if not notices %}
+        <div style="text-align:center;padding:60px;color:#94A3B8">No notices yet</div>
+        {% endif %}
+    </div>
+</body></html>

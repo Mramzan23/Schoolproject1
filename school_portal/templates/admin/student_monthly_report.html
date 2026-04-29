@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head><title>Student Monthly Report</title>{% include 'admin/base_style.html' %}
+<style>
+.search-section{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:24px;margin-bottom:24px}
+.search-grid{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+.search-grid .fg{flex:1;min-width:200px}
+.search-grid .fg label{margin-bottom:6px}
+.btn-gen{padding:12px 30px;background:linear-gradient(135deg,#6366F1,#4F46E5);color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer;font-size:14px;height:46px}
+/* Report sections */
+.report-header{background:linear-gradient(135deg,#1E293B,#0F172A);border-radius:16px;padding:28px;color:#fff;margin-bottom:20px;display:flex;align-items:center;gap:20px}
+.rh-photo{width:80px;height:80px;border-radius:16px;object-fit:cover;border:3px solid rgba(255,255,255,0.2)}
+.rh-photo-ph{width:80px;height:80px;border-radius:16px;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:36px}
+.rh-info h2{font-size:22px;font-weight:800;margin-bottom:6px}
+.rh-tags{display:flex;gap:8px;flex-wrap:wrap}
+.rh-tag{background:rgba(255,255,255,0.12);padding:4px 12px;border-radius:20px;font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.sc{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:20px;text-align:center}
+.sc .snum{font-size:28px;font-weight:800;margin-bottom:4px}
+.sc .slbl{color:#64748B;font-size:12px;font-weight:600;text-transform:uppercase}
+.blue{color:#6366F1}.green{color:#10B981}.red{color:#EF4444}.amber{color:#F59E0B}
+.section{background:#fff;border-radius:16px;border:1px solid #E2E8F0;overflow:hidden;margin-bottom:20px}
+.sec-head{padding:16px 20px;background:#F8FAFC;border-bottom:1px solid #E2E8F0;display:flex;justify-content:space-between;align-items:center}
+.sec-head h3{font-size:15px;font-weight:700;color:#0F172A}
+.t-in{color:#10B981;font-weight:600}.t-out{color:#EF4444;font-weight:600}
+.paid{color:#10B981;font-weight:600}.unpaid{color:#EF4444;font-weight:600}
+.grade{font-weight:700;font-size:14px}
+.g-a{color:#10B981}.g-b{color:#3B82F6}.g-c{color:#F59E0B}.g-f{color:#EF4444}
+.print-btn{padding:10px 24px;background:#0F172A;color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px}
+@media print{.search-section,.print-btn,.sidebar,.back-link{display:none!important}.main{margin-left:0!important;padding:10px!important}}
+</style></head>
+<body>
+{% include 'admin/sidebar.html' %}
+<div class="main">
+    <a href="/admin/dashboard" class="back-link" style="color:#6366F1;text-decoration:none;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;margin-bottom:20px">← Dashboard</a>
+    <h1>📄 Student Monthly Report</h1>
+
+    <div class="search-section">
+        <form method="GET" class="search-grid">
+            <div class="fg">
+                <label>Select Student</label>
+                <select name="roll_no" required style="width:100%">
+                    <option value="">-- Select Student --</option>
+                    {% for s in students %}
+                    <option value="{{ s.roll_no }}" {{ 'selected' if s.roll_no==selected_roll }}>
+                        {{ s.roll_no }} — {{ s.name }} ({{ s.class_grade }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="fg">
+                <label>Month</label>
+                <input type="month" name="month" value="{{ selected_month }}">
+            </div>
+            <button type="submit" class="btn-gen">📄 Generate Report</button>
+        </form>
+    </div>
+
+    {% if student %}
+    <button class="print-btn" onclick="window.print()" style="margin-bottom:16px">🖨️ Print Report</button>
+
+    <!-- Student Header -->
+    <div class="report-header">
+        <img src="/student/photo/{{ student.roll_no }}" class="rh-photo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="rh-photo-ph" style="display:none">👤</div>
+        <div class="rh-info">
+            <h2>{{ student.name }}</h2>
+            <div class="rh-tags">
+                <span class="rh-tag">📋 {{ student.roll_no }}</span>
+                <span class="rh-tag">🎓 {{ student.class_grade }}</span>
+                <span class="rh-tag">📅 {{ selected_month }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+        <div class="sc"><div class="snum green">{{ total_days }}</div><div class="slbl">Days Present</div></div>
+        <div class="sc"><div class="snum blue">{{ results|length }}</div><div class="slbl">Tests Taken</div></div>
+        <div class="sc">
+            <div class="snum {{ 'green' if fee_status|selectattr('paid')|list|length == fee_status|length else 'red' }}">
+                {{ fee_status|selectattr('paid')|list|length }}/{{ fee_status|length }}
+            </div>
+            <div class="slbl">Fees Paid</div>
+        </div>
+        <div class="sc">
+            <div class="snum amber">
+                {% set unpaid = fee_status|rejectattr('paid')|list %}
+                Rs {{ "{:,}".format(unpaid|sum(attribute='amount')) if unpaid else 0 }}
+            </div>
+            <div class="slbl">Fee Due</div>
+        </div>
+    </div>
+
+    <!-- Attendance -->
+    <div class="section">
+        <div class="sec-head">
+            <h3>📋 Attendance — {{ selected_month }}</h3>
+            <a href="/admin/attendance/student-pdf/{{ student.roll_no }}?month={{ selected_month }}" class="btn-sm btn-blue" target="_blank">📥 PDF</a>
+        </div>
+        <table style="border:none">
+            <thead><tr><th>Date</th><th>Day</th><th>Time In</th><th>Time Out</th><th>Duration</th></tr></thead>
+            <tbody>
+                {% for r in records %}
+                <tr>
+                    <td>{{ r.date }}</td>
+                    <td>{{ r.date.strftime('%A') if r.date.strftime is defined else '' }}</td>
+                    <td class="t-in">{{ r.in_time if r.in_time else '--' }}</td>
+                    <td class="t-out">{{ r.out_time if r.out_time else '--' }}</td>
+                    <td>{{ r.duration if r.duration else '--' }}</td>
+                </tr>
+                {% endfor %}
+                {% if not records %}<tr><td colspan="5" style="text-align:center;color:#94A3B8;padding:20px">No attendance records</td></tr>{% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Results -->
+    {% if results %}
+    <div class="section">
+        <div class="sec-head"><h3>📊 Exam Results — {{ selected_month }}</h3></div>
+        <table style="border:none">
+            <thead><tr><th>Exam</th><th>Subject</th><th>Marks</th><th>Grade</th></tr></thead>
+            <tbody>
+                {% for r in results %}
+                {% set pct = ((r.marks / r.total_marks) * 100)|int if r.total_marks else 0 %}
+                <tr>
+                    <td><strong>{{ r.exam_name }}</strong></td>
+                    <td>{{ r.subject }}</td>
+                    <td><strong>{{ r.marks }}</strong> / {{ r.total_marks }} ({{ pct }}%)</td>
+                    <td><span class="grade {{ 'g-a' if r.grade in ['A+','A'] else 'g-b' if r.grade=='B' else 'g-c' if r.grade in ['C','D'] else 'g-f' }}">{{ r.grade }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <!-- Fee Status -->
+    <div class="section">
+        <div class="sec-head"><h3>💰 Fee Status</h3></div>
+        <table style="border:none">
+            <thead><tr><th>Month</th><th>Type</th><th>Amount</th><th>Due Date</th><th>Status</th><th>Voucher</th></tr></thead>
+            <tbody>
+                {% for f in fee_status %}
+                <tr>
+                    <td>{{ f.month }}</td>
+                    <td>{{ f.fee_type if f.fee_type else 'Tuition' }}</td>
+                    <td><strong>Rs {{ "{:,}".format(f.amount) }}</strong></td>
+                    <td>{{ f.due_date }}</td>
+                    <td class="{{ 'paid' if f.paid else 'unpaid' }}">{{ '✔ PAID' if f.paid else '✘ DUE' }}</td>
+                    <td><a href="/admin/voucher/{{ f.id }}" class="btn-sm btn-purple" target="_blank">🖨️</a></td>
+                </tr>
+                {% endfor %}
+                {% if not fee_status %}<tr><td colspan="6" style="text-align:center;color:#94A3B8;padding:20px">No fee records</td></tr>{% endif %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    {% if not student and selected_roll %}
+    <div style="text-align:center;padding:60px;color:#94A3B8;background:#fff;border-radius:16px;border:1px solid #E2E8F0">
+        Student not found
+    </div>
+    {% endif %}
+</div>
+</body></html>

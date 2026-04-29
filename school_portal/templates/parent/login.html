@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Parent Login — National School System</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+    height:100%;
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+}
+
+body{
+    min-height:100vh;
+    min-height:-webkit-fill-available;
+    background:linear-gradient(155deg,#064E3B 0%,#0F172A 60%,#022c22 100%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:0;
+}
+
+/* Full screen card */
+.card{
+    width:100%;
+    min-height:100vh;
+    min-height:-webkit-fill-available;
+    background:#fff;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding:40px 28px;
+}
+
+/* Inner content */
+.inner{
+    width:100%;
+    max-width:360px;
+    margin:0 auto;
+}
+
+/* Header */
+.card-head{
+    display:flex;align-items:center;gap:13px;
+    margin-bottom:28px;
+}
+.head-icon{
+    width:52px;height:52px;
+    background:linear-gradient(135deg,#10B981,#059669);
+    border-radius:14px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:24px;flex-shrink:0;
+    box-shadow:0 6px 18px rgba(16,185,129,0.32);
+}
+.head-title{
+    font-size:20px;font-weight:800;
+    color:#0F172A;letter-spacing:-0.4px;
+}
+.head-sub{
+    font-size:12px;color:#94A3B8;margin-top:2px;
+}
+
+/* Flash */
+.flash{
+    background:#FEF2F2;border-left:3px solid #EF4444;
+    border-radius:9px;padding:11px 13px;
+    margin-bottom:16px;font-size:13px;
+    color:#DC2626;font-weight:500;
+}
+
+/* Form */
+.fg{margin-bottom:16px}
+.fg label{
+    display:block;font-size:11px;font-weight:700;
+    color:#374151;text-transform:uppercase;
+    letter-spacing:0.7px;margin-bottom:7px;
+}
+.iw{position:relative}
+.iw .ico{
+    position:absolute;left:13px;top:50%;
+    transform:translateY(-50%);
+    font-size:15px;pointer-events:none;
+}
+.iw input{
+    width:100%;
+    padding:14px 42px 14px 42px;
+    border:1.5px solid #E5E7EB;
+    border-radius:12px;
+    font-size:15px;font-family:'Inter',sans-serif;
+    outline:none;background:#FAFAFA;color:#111827;
+    transition:all 0.2s;
+    -webkit-appearance:none;
+    appearance:none;
+}
+.iw input:focus{
+    border-color:#10B981;background:#fff;
+    box-shadow:0 0 0 3px rgba(16,185,129,0.1);
+}
+.iw input::placeholder{color:#D1D5DB;font-weight:300}
+.pw-btn{
+    position:absolute;right:13px;top:50%;
+    transform:translateY(-50%);
+    background:none;border:none;
+    font-size:15px;color:#9CA3AF;
+    cursor:pointer;padding:2px;line-height:1;
+}
+
+/* Button */
+.btn{
+    width:100%;padding:15px;
+    background:linear-gradient(135deg,#10B981,#059669);
+    color:#fff;border:none;border-radius:12px;
+    font-size:15px;font-weight:700;
+    font-family:'Inter',sans-serif;
+    cursor:pointer;transition:all 0.2s;
+    margin-top:6px;
+    box-shadow:0 4px 16px rgba(16,185,129,0.28);
+}
+.btn:hover{opacity:0.9;transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+
+/* Separator */
+.sep{
+    display:flex;align-items:center;gap:10px;
+    margin:20px 0;
+}
+.sep::before,.sep::after{
+    content:'';flex:1;height:1px;background:#F1F5F9;
+}
+.sep span{
+    font-size:10px;font-weight:600;
+    color:#CBD5E1;text-transform:uppercase;letter-spacing:0.5px;
+}
+
+/* Portal links */
+.portals{display:flex;flex-direction:column;gap:8px}
+.pl{
+    display:flex;align-items:center;gap:10px;
+    padding:12px 14px;
+    background:#F9FAFB;border:1px solid #F3F4F6;
+    border-radius:11px;text-decoration:none;
+    font-size:13px;font-weight:600;color:#475569;
+    transition:all 0.2s;
+}
+.pl:hover{background:#F3F4F6;color:#1E293B}
+.pl .arr{margin-left:auto;color:#D1D5DB;font-size:11px}
+
+/* Note */
+.note{
+    text-align:center;font-size:12px;
+    color:#94A3B8;margin-top:16px;
+}
+
+/* Desktop */
+@media(min-width:640px){
+    body{padding:20px}
+    .card{
+        min-height:unset;
+        border-radius:20px;
+        max-width:420px;
+        width:100%;
+        padding:44px 44px;
+        box-shadow:0 24px 80px rgba(0,0,0,0.35);
+    }
+}
+</style>
+</head>
+<body>
+<div class="card">
+    <div class="inner">
+        <!-- Header -->
+        <div class="card-head">
+            <div class="head-icon">👨‍👧</div>
+            <div>
+                <div class="head-title">Parent Portal</div>
+                <div class="head-sub">Fees, attendance & results</div>
+            </div>
+        </div>
+
+        <!-- Flash -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}{% for c,m in messages %}
+                <div class="flash">⚠ {{ m }}</div>
+            {% endfor %}{% endif %}
+        {% endwith %}
+
+        <!-- Form -->
+        <form method="POST">
+            <div class="fg">
+                <label>Phone Number</label>
+                <div class="iw">
+                    <span class="ico">📱</span>
+                    <input type="tel" name="phone"
+                           placeholder="03XX-XXXXXXX"
+                           required autocomplete="tel">
+                </div>
+            </div>
+            <div class="fg">
+                <label>Password</label>
+                <div class="iw">
+                    <span class="ico">🔒</span>
+                    <input type="password" name="password"
+                           id="pw-p"
+                           placeholder="Enter password" required>
+                    <button type="button" class="pw-btn"
+                        onclick="var f=document.getElementById('pw-p');
+                                 f.type=f.type==='password'?'text':'password'">
+                        👁
+                    </button>
+                </div>
+            </div>
+            <button type="submit" class="btn">Sign In →</button>
+        </form>
+
+        <!-- Other portals -->
+        <div class="sep"><span>Other Portals</span></div>
+        <div class="portals">
+            <a href="/admin/login"   class="pl">👨‍💼 Admin Portal <span class="arr">→</span></a>
+            <a href="/teacher/login" class="pl">👨‍🏫 Teacher Portal <span class="arr">→</span></a>
+        </div>
+
+        <div class="note">📞 Forgot password? Contact school office</div>
+    </div>
+</div>
+</body>
+</html>

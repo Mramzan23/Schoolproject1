@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head><title>Add Teacher</title>{% include 'admin/base_style.html' %}
+<style>
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.box{background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:30px}
+.box h2{color:#0F172A;font-size:18px;font-weight:700;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid #F1F5F9;display:flex;align-items:center;gap:8px}
+.form-group{margin-bottom:18px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.btn-save{width:100%;padding:15px;background:linear-gradient(135deg,#7C3AED,#6D28D9);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;margin-top:10px;transition:0.3s}
+.btn-save:hover{box-shadow:0 8px 25px rgba(124,58,237,0.4);transform:translateY(-1px)}
+/* Photo Upload */
+.upload-area{border:2px dashed #DDD6FE;border-radius:14px;padding:32px 20px;text-align:center;cursor:pointer;transition:0.3s;background:#FAF5FF}
+.upload-area:hover,.upload-area.drag{border-color:#7C3AED;background:#F5F3FF}
+.upload-area .u-icon{font-size:44px;margin-bottom:10px}
+.upload-area h3{color:#7C3AED;font-size:14px;margin-bottom:4px;font-weight:600}
+.upload-area p{color:#A78BFA;font-size:12px}
+#preview-img{width:100%;max-height:260px;object-fit:cover;border-radius:12px;display:none;border:3px solid #7C3AED;margin-top:12px}
+.file-info{background:#F5F3FF;border:1px solid #DDD6FE;border-radius:8px;padding:10px 14px;margin-top:10px;font-size:13px;color:#7C3AED;display:none;font-weight:600}
+</style></head>
+<body>
+{% include 'admin/sidebar.html' %}
+<div class="main">
+    <a href="/admin/teachers" style="color:#6366F1;text-decoration:none;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;margin-bottom:20px">← Back to Teachers</a>
+    <h1>➕ Add New Teacher</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for cat,msg in messages %}
+            <div class="{{ 'flash-s' if cat=='success' else 'flash-e' }}">{{ msg }}</div>
+        {% endfor %}{% endif %}
+    {% endwith %}
+
+    <div class="grid">
+        <!-- Photo Upload -->
+        <div class="box">
+            <h2>📷 Photo (Optional)</h2>
+            <div class="upload-area" id="upload-area"
+                 onclick="document.getElementById('file-input').click()">
+                <div class="u-icon">📷</div>
+                <h3>Click to upload photo</h3>
+                <p>JPG, PNG supported • Face will be registered for attendance</p>
+            </div>
+            <input type="file" id="file-input" accept="image/*" style="display:none">
+            <img id="preview-img" alt="Preview">
+            <div class="file-info" id="file-info"></div>
+            <p style="color:#94A3B8;font-size:11px;text-align:center;margin-top:10px">
+                Photo is used for face recognition attendance
+            </p>
+        </div>
+
+        <!-- Form -->
+        <div class="box">
+            <h2>📋 Teacher Information</h2>
+            <form method="POST" enctype="multipart/form-data" id="teacher-form">
+                <input type="file" name="photo" id="hidden-file"
+                       accept="image/*" style="display:none">
+
+                <div class="row2">
+                    <div class="form-group">
+                        <label>Employee ID *</label>
+                        <input type="text" name="employee_id" placeholder="EMP-001" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" name="name" required>
+                    </div>
+                </div>
+                <div class="row2">
+                    <div class="form-group">
+                        <label>Subject</label>
+                        <input type="text" name="subject" placeholder="Mathematics">
+                    </div>
+                    <div class="form-group">
+                        <label>Class / Department</label>
+                        <input type="text" name="class_grade" placeholder="Class 8 / Admin">
+                    </div>
+                </div>
+                <div class="row2">
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="text" name="phone" placeholder="03XX-XXXXXXX">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" placeholder="teacher@school.com">
+                    </div>
+                </div>
+                <div class="row2">
+                    <div class="form-group">
+                        <label>Basic Salary (Rs)</label>
+                        <input type="number" name="salary" placeholder="30000">
+                    </div>
+                    <div class="form-group">
+                        <label>Join Date</label>
+                        <input type="date" name="join_date">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Portal Password *</label>
+                    <input type="password" name="password"
+                           placeholder="Teacher portal login password" required>
+                </div>
+                <button type="submit" class="btn-save">✅ Add Teacher</button>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+const fileInput  = document.getElementById('file-input');
+const hiddenFile = document.getElementById('hidden-file');
+const previewImg = document.getElementById('preview-img');
+const fileInfo   = document.getElementById('file-info');
+const uploadArea = document.getElementById('upload-area');
+
+fileInput.addEventListener('change', handleFile);
+
+uploadArea.addEventListener('dragover', e => {
+    e.preventDefault(); uploadArea.classList.add('drag');
+});
+uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag'));
+uploadArea.addEventListener('drop', e => {
+    e.preventDefault(); uploadArea.classList.remove('drag');
+    if (e.dataTransfer.files[0]) {
+        fileInput.files = e.dataTransfer.files; handleFile();
+    }
+});
+
+function handleFile() {
+    const file = fileInput.files[0];
+    if (!file) return;
+    const dt = new DataTransfer(); dt.items.add(file); hiddenFile.files = dt.files;
+    const reader = new FileReader();
+    reader.onload = e => {
+        previewImg.src = e.target.result;
+        previewImg.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+    fileInfo.textContent = `✔ ${file.name} (${(file.size/1024).toFixed(0)} KB)`;
+    fileInfo.style.display = 'block';
+    uploadArea.style.display = 'none';
+}
+</script>
+</body></html>

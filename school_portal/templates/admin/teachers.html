@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head><title>Teachers</title>{% include 'admin/base_style.html' %}
+<style>
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:25px}
+.sc{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:22px;border-top:4px solid transparent}
+.sc.blue{border-top-color:#6366F1}.sc.green{border-top-color:#10B981}.sc.purple{border-top-color:#7C3AED}
+.sc .num{font-size:30px;font-weight:800;color:#0F172A;margin-bottom:4px}
+.sc .lbl{color:#64748B;font-size:13px;font-weight:600}
+.teacher-card{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:20px;display:flex;align-items:center;gap:16px;transition:0.2s;margin-bottom:12px}
+.teacher-card:hover{box-shadow:0 4px 20px rgba(0,0,0,0.06);border-color:#C7D2FE}
+.tc-photo{width:60px;height:60px;border-radius:14px;object-fit:cover;border:2px solid #E2E8F0;flex-shrink:0}
+.tc-photo-ph{width:60px;height:60px;border-radius:14px;background:linear-gradient(135deg,#7C3AED,#6D28D9);display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;flex-shrink:0}
+.tc-info{flex:1}
+.tc-name{font-size:16px;font-weight:800;color:#0F172A;margin-bottom:4px}
+.tc-meta{display:flex;gap:8px;flex-wrap:wrap}
+.tc-tag{background:#F1F5F9;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:600;color:#475569}
+.tc-actions{display:flex;gap:8px;flex-shrink:0}
+.search-bar{position:relative;margin-bottom:20px}
+.search-bar input{padding-left:44px;width:100%;max-width:400px}
+.search-bar .si{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#94A3B8;font-size:16px}
+.active-badge{background:#D1FAE5;color:#065F46;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:700}
+.inactive-badge{background:#FEE2E2;color:#DC2626;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:700}
+</style></head>
+<body>
+{% include 'admin/sidebar.html' %}
+<div class="main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for cat,msg in messages %}
+            <div class="{{ 'flash-s' if cat=='success' else 'flash-e' }}">{{ msg }}</div>
+        {% endfor %}{% endif %}
+    {% endwith %}
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+        <h1 style="margin:0">👨‍🏫 Teachers</h1>
+        <div style="display:flex;gap:10px">
+            <a href="/admin/teacher-attendance" class="btn-main btn-purple-main">📋 Attendance</a>
+            <a href="/admin/teachers/add" class="btn-main">➕ Add Teacher</a>
+        </div>
+    </div>
+
+    <div class="stats">
+        <div class="sc blue">
+            <div class="num">{{ total }}</div>
+            <div class="lbl">Total Teachers</div>
+        </div>
+        <div class="sc green">
+            <div class="num">{{ today_present }}</div>
+            <div class="lbl">Present Today</div>
+        </div>
+        <div class="sc purple">
+            <div class="num">{{ total - today_present }}</div>
+            <div class="lbl">Absent Today</div>
+        </div>
+    </div>
+
+    <form class="search-bar" method="GET">
+        <span class="si">🔍</span>
+        <input type="text" name="search" placeholder="Search by name, ID or subject..."
+               value="{{ search }}" autocomplete="off">
+    </form>
+
+    {% for t in teachers %}
+    <div class="teacher-card">
+        {% if t.photo %}
+        <img src="/teacher/photo/{{ t.employee_id }}" class="tc-photo" alt="{{ t.name }}">
+        {% else %}
+        <div class="tc-photo-ph">{{ t.name[0] }}</div>
+        {% endif %}
+        <div class="tc-info">
+            <div class="tc-name">{{ t.name }}</div>
+            <div class="tc-meta">
+                <span class="tc-tag">🪪 {{ t.employee_id }}</span>
+                <span class="tc-tag">📚 {{ t.subject }}</span>
+                <span class="tc-tag">🏫 {{ t.class_grade }}</span>
+                <span class="tc-tag">📞 {{ t.phone }}</span>
+                <span class="tc-tag">💵 Rs {{ "{:,}".format(t.salary) }}</span>
+                <span class="{{ 'active-badge' if t.status=='Active' else 'inactive-badge' }}">
+                    {{ t.status }}
+                </span>
+            </div>
+        </div>
+        <div class="tc-actions">
+            <a href="/admin/salary/add/{{ t.employee_id }}" class="btn-sm btn-green">💵 Salary</a>
+            <a href="/admin/teachers/edit/{{ t.id }}" class="btn-sm btn-blue">✏️ Edit</a>
+            <a href="/admin/teachers/delete/{{ t.id }}" class="btn-sm btn-red"
+               onclick="return confirm('Delete {{ t.name }}?')">🗑️</a>
+        </div>
+    </div>
+    {% endfor %}
+
+    {% if not teachers %}
+    <div style="text-align:center;padding:60px;color:#94A3B8;background:#fff;border-radius:16px;border:1px solid #E2E8F0">
+        <div style="font-size:48px;margin-bottom:12px">👨‍🏫</div>
+        <div style="font-size:16px">No teachers found</div>
+    </div>
+    {% endif %}
+</div>
+</body></html>

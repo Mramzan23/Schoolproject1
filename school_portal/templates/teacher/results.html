@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Upload Results</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f2f5;min-height:100vh;padding-bottom:20px}
+        .topbar{background:linear-gradient(135deg,#1a73e8,#0d47a1);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+        .topbar a{color:#fff;text-decoration:none;font-size:14px;display:flex;align-items:center;gap:6px}
+        .topbar .title{color:#fff;font-size:16px;font-weight:600}
+        .container{padding:16px;max-width:600px;margin:0 auto}
+
+        /* Exam Info Card */
+        .exam-banner{background:linear-gradient(135deg,#1a73e8,#0d47a1);border-radius:16px;padding:18px;color:#fff;margin-bottom:16px;position:relative;overflow:hidden}
+        .exam-banner::after{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:rgba(255,255,255,.1);border-radius:50%}
+        .exam-banner .eb-name{font-size:18px;font-weight:800}
+        .exam-banner .eb-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+        .exam-banner .eb-tag{background:rgba(255,255,255,.15);padding:4px 10px;border-radius:20px;font-size:11px;display:flex;align-items:center;gap:4px}
+        .exam-banner .eb-total{background:rgba(255,255,255,.2);border-radius:12px;padding:10px 14px;margin-top:12px;display:flex;justify-content:space-between;align-items:center}
+        .exam-banner .eb-total .et-label{font-size:12px;opacity:.8}
+        .exam-banner .eb-total .et-val{font-size:22px;font-weight:800}
+
+        /* Instructions */
+        .info-box{background:#fffbeb;border:1px solid #fcd34d;border-radius:12px;padding:12px 14px;margin-bottom:16px;display:flex;align-items:flex-start;gap:10px}
+        .info-box i{color:#d97706;font-size:16px;margin-top:2px;flex-shrink:0}
+        .info-box p{font-size:12px;color:#92400e;line-height:1.6;margin:0}
+
+        /* Student Counter */
+        .student-count{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:0 4px}
+        .student-count .sc-text{font-size:14px;font-weight:700;color:#333}
+        .student-count .sc-badge{background:#e3f2fd;color:#1565c0;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600}
+
+        /* Student Card */
+        .student-card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.05);transition:all .2s}
+        .student-card:active{transform:scale(.99)}
+        .student-card .sc-top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+        .student-card .sc-avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;overflow:hidden}
+        .student-card .sc-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+        .student-card .sc-info{flex:1;min-width:0}
+        .student-card .sc-name{font-size:14px;font-weight:700;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .student-card .sc-roll{font-size:11px;color:#999;margin-top:1px}
+
+        /* Saved Grade Badge */
+        .saved-grade{display:inline-block;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;margin-left:6px}
+        .saved-grade.a{background:#dcfce7;color:#16a34a}
+        .saved-grade.b{background:#dbeafe;color:#2563eb}
+        .saved-grade.c{background:#fef3c7;color:#d97706}
+        .saved-grade.f{background:#fee2e2;color:#dc2626}
+
+        /* Marks Input Row */
+        .marks-row{display:flex;align-items:center;gap:8px}
+        .marks-row label{font-size:11px;font-weight:600;color:#888;white-space:nowrap}
+
+        .marks-input{width:80px;padding:10px 8px;border:2px solid #e0e0e0;border-radius:12px;text-align:center;font-size:16px;font-weight:700;outline:none;transition:all .2s;background:#fafafa}
+        .marks-input:focus{border-color:#1a73e8;background:#fff;box-shadow:0 0 0 3px rgba(26,115,232,.15)}
+        .marks-input.error{border-color:#ef4444;background:#fef2f2}
+        .marks-input.filled{border-color:#22c55e;background:#f0fdf4}
+
+        .total-label{font-size:13px;color:#999;font-weight:600}
+
+        /* Save Button */
+        .btn-save{width:100%;padding:16px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:none;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;box-shadow:0 4px 15px rgba(34,197,94,.3);transition:all .2s}
+        .btn-save:active{transform:scale(.98);box-shadow:0 2px 8px rgba(34,197,94,.2)}
+        .btn-save:disabled{background:#ccc;box-shadow:none;cursor:not-allowed}
+
+        /* Progress */
+        .progress-bar{background:#f0f0f0;border-radius:10px;height:6px;margin-top:16px;margin-bottom:8px;overflow:hidden}
+        .progress-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,#22c55e,#16a34a);transition:width .3s ease}
+        .progress-text{font-size:11px;color:#888;text-align:center}
+
+        /* Flash Messages */
+        .flash-msg{padding:12px 16px;border-radius:12px;margin-bottom:16px;font-size:13px;text-align:center;display:flex;align-items:center;justify-content:center;gap:8px}
+        .flash-msg.success{background:#dcfce7;color:#16a34a;border:1px solid #86efac}
+        .flash-msg.error{background:#fee2e2;color:#dc2626;border:1px solid #fca5a5}
+
+        /* Empty */
+        .empty-box{text-align:center;padding:50px 20px}
+        .empty-box i{font-size:52px;color:#ddd;display:block;margin-bottom:12px}
+        .empty-box p{font-size:14px;color:#999}
+        .empty-box a{display:inline-block;background:#1a73e8;color:#fff;padding:10px 20px;border-radius:10px;font-size:13px;font-weight:600;margin-top:12px;text-decoration:none}
+
+        @media(max-width:360px){
+            .exam-banner .eb-name{font-size:16px}
+            .marks-input{width:70px;font-size:14px;padding:8px 6px}
+        }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <a href="/teacher/exams"><i class="fas fa-arrow-left"></i> Back</a>
+    <span class="title">📊 Upload Results</span>
+    <span></span>
+</div>
+
+<div class="container">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}
+            <div class="flash-msg {{ cat }}">
+                <i class="fas {{ 'fa-check-circle' if cat == 'success' else 'fa-exclamation-circle' }}"></i>
+                {{ msg }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- Exam Info -->
+    <div class="exam-banner">
+        <div class="eb-name">{{ exam.exam_name }}</div>
+        <div class="eb-tags">
+            <span class="eb-tag"><i class="fas fa-book"></i> {{ exam.subject }}</span>
+            <span class="eb-tag"><i class="fas fa-graduation-cap"></i> Class {{ exam.class_grade }}</span>
+            <span class="eb-tag"><i class="far fa-calendar"></i> {{ exam.exam_date }}</span>
+        </div>
+        <div class="eb-total">
+            <div>
+                <div class="et-label">Total Marks</div>
+                <div class="et-val">{{ exam.total_marks }}</div>
+            </div>
+            <div style="font-size:40px;opacity:.3">📝</div>
+        </div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="info-box">
+        <i class="fas fa-info-circle"></i>
+        <p>
+            Har student ke saamne uske <strong>obtained marks</strong> likho 
+            (max <strong>{{ exam.total_marks }}</strong>). 
+            Grade automatic calculate hoga. Phir <strong>Save</strong> karo.
+        </p>
+    </div>
+
+    {% if students %}
+
+    <!-- Student Count -->
+    <div class="student-count">
+        <span class="sc-text">👨‍🎓 Students</span>
+        <span class="sc-badge">{{ students|length }} Students</span>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="progress-text" id="progressText">0 / {{ students|length }} filled</div>
+
+    <!-- Form -->
+    <form action="/teacher/results/{{ exam.id }}" method="POST" id="resultForm">
+
+        {% for s in students %}
+        <div class="student-card">
+            <div class="sc-top">
+                <div class="sc-avatar" style="background:#e3f2fd">
+                    <img src="/student/photo/{{ s.roll_no }}" 
+                         onerror="this.style.display='none';this.parentElement.innerHTML='👦'">
+                </div>
+                <div class="sc-info">
+                    <div class="sc-name">{{ s.name }}</div>
+                    <div class="sc-roll">
+                        Roll: {{ s.roll_no }}
+                        {% if s.grade %}
+                            <span class="saved-grade {{ 'a' if s.grade in ['A+','A'] else ('b' if s.grade in ['B+','B'] else ('c' if s.grade in ['C','D'] else 'f')) }}">
+                                {{ s.grade }} — {{ s.marks }}/{{ exam.total_marks }}
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="marks-row">
+                <input type="hidden" name="roll_no" value="{{ s.roll_no }}">
+                <label>Marks:</label>
+                <input type="number" 
+                       name="marks" 
+                       class="marks-input" 
+                       value="{{ s.marks if s.marks is not none else '' }}" 
+                       placeholder="0"
+                       min="0" 
+                       max="{{ exam.total_marks }}"
+                       oninput="onMarksInput(this)"
+                       required>
+                <span class="total-label">/ {{ exam.total_marks }}</span>
+                <input type="hidden" name="remarks" value="{{ s.remarks or '' }}">
+            </div>
+        </div>
+        {% endfor %}
+
+        <button type="submit" class="btn-save" id="saveBtn">
+            <i class="fas fa-save"></i> Save All Results
+        </button>
+    </form>
+
+    {% else %}
+    <div class="empty-box">
+        <i class="fas fa-users-slash"></i>
+        <p>Class {{ exam.class_grade }} mein koi student nahi mila</p>
+        <a href="/teacher/exams"><i class="fas fa-arrow-left"></i> Back to Exams</a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+const totalStudents = {{ students|length }};
+const maxMarks = {{ exam.total_marks }};
+
+function onMarksInput(input) {
+    const val = parseInt(input.value);
+
+    // Remove old classes
+    input.classList.remove('error', 'filled');
+
+    if (input.value === '') {
+        // Empty - no class
+    } else if (val < 0 || val > maxMarks || isNaN(val)) {
+        input.classList.add('error');
+        input.value = '';
+    } else {
+        input.classList.add('filled');
+    }
+
+    updateProgress();
+}
+
+function updateProgress() {
+    const inputs = document.querySelectorAll('.marks-input');
+    let filled = 0;
+
+    inputs.forEach(inp => {
+        if (inp.value !== '' && !isNaN(parseInt(inp.value))) {
+            filled++;
+        }
+    });
+
+    const pct = totalStudents > 0 ? Math.round((filled / totalStudents) * 100) : 0;
+
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressText').textContent = filled + ' / ' + totalStudents + ' filled (' + pct + '%)';
+
+    // Change color based on progress
+    const fill = document.getElementById('progressFill');
+    if (pct < 50) fill.style.background = 'linear-gradient(90deg,#f87171,#ef4444)';
+    else if (pct < 100) fill.style.background = 'linear-gradient(90deg,#fbbf24,#f59e0b)';
+    else fill.style.background = 'linear-gradient(90deg,#4ade80,#16a34a)';
+}
+
+// Form validation
+document.getElementById('resultForm')?.addEventListener('submit', function(e) {
+    const inputs = document.querySelectorAll('.marks-input');
+    let valid = true;
+
+    inputs.forEach(inp => {
+        const val = parseInt(inp.value);
+        if (inp.value === '' || isNaN(val) || val < 0 || val > maxMarks) {
+            inp.classList.add('error');
+            valid = false;
+        }
+    });
+
+    if (!valid) {
+        e.preventDefault();
+        alert('Please fill all marks correctly (0 to ' + maxMarks + ')');
+        // Scroll to first error
+        const firstError = document.querySelector('.marks-input.error');
+        if (firstError) firstError.scrollIntoView({behavior: 'smooth', block: 'center'});
+    }
+});
+
+// Auto-move to next input
+document.querySelectorAll('.marks-input').forEach((inp, i, all) => {
+    inp.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            if (i < all.length - 1) {
+                all[i + 1].focus();
+                all[i + 1].select();
+            } else {
+                inp.blur();
+            }
+        }
+    });
+});
+
+// Init progress on load
+updateProgress();
+</script>
+
+</body>
+</html>
